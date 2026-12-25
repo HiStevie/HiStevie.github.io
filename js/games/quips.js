@@ -1,6 +1,6 @@
 import { Game, shuffle, esc, btn, clean, isInt } from '../util.js';
 import { L, t } from '../i18n.js';
-import { QUIPS } from '../content.js';
+import { QUIPS, BOT_QUIPS } from '../content.js';
 const ROUNDS = 4;
 class Quips extends Game {
   constructor(p) { super(p); this.qs = shuffle(QUIPS).slice(0, ROUNDS); this.n = -1; this.next(); }
@@ -43,6 +43,11 @@ class Quips extends Game {
 const line = q => esc(L(q)).replace('____', '<span class="blank"></span>');
 export default {
   id: 'quips', min: 3, max: 16, icon: '✎', kind: 'party', scores: true, Cls: Quips,
+  bot: (G, pid) => {
+    if (G.phase === 'write' && !(pid in G.sub)) { const free = BOT_QUIPS.map(q => L(q)).filter(q => !Object.values(G.sub).includes(q)); return { t: 'sub', val: free[Math.floor(Math.random() * free.length)] }; }
+    if (G.phase === 'vote' && !(pid in G.votes)) { const i = G.list.map((a, i) => a.pid === pid ? -1 : i).filter(i => i >= 0); return i.length ? { t: 'vote', i: i[Math.floor(Math.random() * i.length)] } : null; }
+    return null;
+  },
   tv: (v, c) => `<p class="kicker">${t('round', { n: v.n, m: v.m })}</p><h1 class="ask ${v.phase === 'write' ? '' : 'small'}">${line(v.q)}</h1>` +
     (v.phase === 'write' ? `<p class="status">${t('q_write')}</p>${c.plates(v.done)}`
       : v.list.length < 2 ? `<p class="status">${t('q_none')}</p>`

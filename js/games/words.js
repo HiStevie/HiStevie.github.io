@@ -4,8 +4,10 @@ import { WORDS } from '../content.js';
 // Kort: 0 = Mango, 1 = Agave, 2 = neutral, 3 = chili
 class Words extends Game {
   constructor(p) {
-    super(p); const h = Math.ceil(this.order.length / 2);
-    this.teams = [this.order.slice(0, h), this.order.slice(h)];
+    super(p); 
+    // Människorna delas ut först, så att de blir ledtrådsgivare.
+    const seats = [...this.order].sort((a, b) => this.isBot(a) - this.isBot(b));
+    this.teams = [seats.filter((_, i) => i % 2 === 0), seats.filter((_, i) => i % 2 === 1)];
     this.turn = rnd(2);
     this.words = shuffle(WORDS).slice(0, 20);
     this.key = shuffle([...Array(7).fill(this.turn), ...Array(6).fill(1 - this.turn), ...Array(6).fill(2), 3]);
@@ -57,6 +59,16 @@ const grid = (v, tap) => `<div class="grid">${v.words.map((w, i) => {
 const clueTxt = v => `<span class="clue tm${v.turn}">${esc(v.clue.s)} <b>${v.clue.n}</b></span>`;
 export default {
   id: 'words', min: 4, max: 16, icon: '⚿', kind: 'party', Cls: Words,
+  bot: (G, pid) => {
+    if (!G.teams[G.turn].includes(pid)) return null;
+    if (G.phase === 'clue') return G.guide() === pid ? { t: 'clue', val: 'bip', n: 1 } : null;
+    // Finns det en människa som gissar i laget får hen bestämma.
+    if (G.phase !== 'guess' || G.guide() === pid || G.teams[G.turn].some(q => q !== G.guide() && !G.isBot(q) && G.on(q))) return null;
+    if (G.pick !== null) return { t: 'ok', i: G.pick };
+    const left = G.open.map((o, i) => o ? -1 : i).filter(i => i >= 0), own = left.filter(i => G.key[i] === G.turn), safe = left.filter(i => G.key[i] !== 3);
+    const from = Math.random() < .65 && own.length ? own : safe;
+    return { t: 'pick', i: from[Math.floor(Math.random() * from.length)] };
+  },
   tv: (v, c) => `<div class="wtop">${[0, 1].map(i => `<div class="tbox tm${i} ${v.turn === i && v.phase !== 'reveal' ? 'on' : ''}"><strong>${MARK[i]} ${t('team' + i)}</strong><span>${t('w_left', { n: v.left[i] })}</span><div class="row">${v.teams[i].map(p => c.plate(p)).join('')}</div></div>`).join(`<div class="wmid">${v.phase === 'reveal' ? `<h1>${t('w_team_wins', { name: t('team' + v.win) })}</h1>${v.chili ? `<p>${t('w_chili')}</p>` : ''}` : v.clue ? `${clueTxt(v)}<p>${t('w_tries', { n: v.tries })}</p>` : `<p>${t('w_clue_wait', { name: c.name(v.teams[v.turn][0]) })}</p>`}</div>`)}</div>${grid(v)}`,
   phone: (v, c) => {
     if (v.phase === 'reveal') return `<p class="big">${t('w_team_wins', { name: t('team' + v.win) })}</p>${btn(t('next'), { t: 'next' })}`;

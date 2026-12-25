@@ -20,14 +20,21 @@ assert(!line(b([4, 5, 6, 7]), 6));
 
 // Bara datorspelare: varje spel med bot går att spela klart utan att en giltig handling saknas.
 for (const g of GAMES.filter(g => g.bot)) for (let run = 0; run < 50; run++) {
-  const ps = mk(g.min === 2 && g.max === 2 ? 2 : 4), G = new g.Cls(ps);
+  const ps = mk(g.min === 2 && g.max === 2 ? 2 : 4).map(p => ({ ...p, bot: true })), G = new g.Cls(ps);
   let k = 0;
   for (; k < 20000 && !G.over; k++) {
     if (G.phase === 'reveal') { G.act(ps[0].pid, { t: 'next' }); continue; }
-    const p = ps.find(p => g.bot(G, p.pid)); assert(p, g.id + ' fastnade i ' + G.phase);
-    const before = JSON.stringify([G.phase, G.tv()]); G.act(p.pid, g.bot(G, p.pid));
+    let move; const p = ps.find(p => (move = g.bot(G, p.pid)));
+    // Snabbfinger väntar med flit: spola fram klockan.
+    if (!p && g.id === 'trivia') { G.deadline -= 5000; continue; }
+    assert(p, g.id + ' fastnade i ' + G.phase);
+    const before = JSON.stringify([G.phase, G.tv()]); G.act(p.pid, move);
     assert(G.over || JSON.stringify([G.phase, G.tv()]) !== before || g.id === 'poker' || g.id === 'eights', g.id + ' drag utan effekt');
   }
   if (g.id !== 'eights') assert(G.over, g.id + ' blev inte klar');
 }
+// En människa och tre botar: människan ger ledtrådarna.
+{ const ps = mk(4).map((p, i) => ({ ...p, bot: i > 0 }));
+  for (let run = 0; run < 30; run++) { assert.equal(new (byId('words').Cls)(ps).teams.flat().length, 4); const W = new (byId('words').Cls)(ps); assert(W.teams.some(tm => tm[0] === 'p0')); assert(new (byId('scale').Cls)(ps).guides.every(q => q === 'p0')); } }
+assert(GAMES.every(g => g.bot));
 console.log('features ok');

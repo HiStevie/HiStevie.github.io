@@ -23,7 +23,7 @@ Tv:n visar spelet och mobilerna är handkontroller. Varje person väljer språk 
 
 Marker i kortspelen är bara på låtsas.
 
-Den som gick med först kan lägga till botar till kortspelen och Fyra i rad. Alla andra kan rösta på nästa spel.
+Den som gick med först kan lägga till botar, som spelar alla spel. Alla andra kan rösta på nästa spel.
 Ljudet slås på med knappen i tv:ns lobby.
 
 ## Lägg upp på GitHub Pages

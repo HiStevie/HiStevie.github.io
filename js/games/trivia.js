@@ -33,6 +33,12 @@ class Trivia extends Game {
 }
 export default {
   id: 'trivia', min: 1, max: 16, icon: '☝', kind: 'party', scores: true, Cls: Trivia,
+  // Boten väntar en stund så att människorna hinner först, och svarar rätt ungefär varannan gång.
+  bot: (G, pid) => {
+    if (G.phase === 'open' && !G.locked.includes(pid)) return (G.deadline - Date.now()) / 1000 < G.total - 9 && Math.random() < .25 ? { t: 'buzz' } : null;
+    if (G.phase === 'answer' && G.who === pid) return { t: 'ans', i: Math.random() < .5 ? G.good : Math.floor(Math.random() * 4) };
+    return null;
+  },
   tv: (v, c) => `<p class="kicker">${t('round', { n: v.n, m: v.m })}</p>
     <h1 class="ask">${esc(L(v.q))}</h1>
     <ol class="opts">${v.opts.map((o, i) => `<li class="${v.good === i ? 'good' : v.good !== null ? 'dim' : ''}"><b>${'ABCD'[i]}</b>${esc(L(o))}</li>`).join('')}</ol>

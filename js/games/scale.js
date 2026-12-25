@@ -4,7 +4,10 @@ import { SCALES } from '../content.js';
 export const points = d => d <= 4 ? 4 : d <= 10 ? 3 : d <= 18 ? 2 : d <= 27 ? 1 : 0;
 class Scale extends Game {
   constructor(p) {
-    super(p); this.guides = this.order.length <= 3 ? [...this.order, ...this.order] : [...this.order];
+    super(p);
+    // Bara människor ger ledtrådar (utom när det inte finns några).
+    const people = this.order.filter(q => !this.isBot(q)), g = people.length ? people : this.order;
+    this.guides = g.length <= 3 ? [...g, ...g] : [...g];
     this.m = this.guides.length; this.sc = shuffle(SCALES).slice(0, this.m); this.n = -1; this.next();
   }
   next() {
@@ -42,6 +45,11 @@ const zones = x => x === null ? '' : [[27, 1], [18, 2], [10, 3], [4, 4]].map(([w
 const band = (v, pins = '') => `<div class="scale"><div class="band">${zones(v.target)}${pins}</div><div class="ends"><span>${esc(L(v.sc[0]))}</span><span>${esc(L(v.sc[1]))}</span></div></div>`;
 export default {
   id: 'scale', min: 2, max: 16, icon: '◐', kind: 'party', scores: true, Cls: Scale,
+  bot: (G, pid) => {
+    if (G.phase === 'clue' && G.guide === pid) return { t: 'clue', val: '🤖' };
+    if (G.phase === 'guess' && G.guide !== pid && !(pid in G.g)) return { t: 'guess', val: G.target + Math.floor(Math.random() * 51) - 25 };
+    return null;
+  },
   tv: (v, c) => `<p class="kicker">${t('round', { n: v.n, m: v.m })}</p>
     ${v.clue ? `<p class="lead">${t('s_clue_by', { name: c.name(v.guide) })}</p><h1 class="ask">${esc(v.clue)}</h1>` : `<h1 class="ask small">${v.phase === 'reveal' ? t('s_none') : t('s_clue_other', { name: c.name(v.guide) })}</h1>`}
     ${band(v, Object.entries(v.g).map(([p, x], i) => `<span class="pin ${i % 2 ? 'low' : ''}" style="left:${x}%">${c.plate(p)}<b>+${v.got[p]}</b></span>`).join(''))}

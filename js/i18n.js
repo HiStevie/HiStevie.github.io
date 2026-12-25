@@ -73,7 +73,7 @@ export const T = {
   vote_next: ['Vota por el próximo juego', 'Vote for the next game', 'Rösta på nästa spel'], votes: ['Votos', 'Votes', 'Röster'],
   wait_next: ['sigue cuando quiera', 'continues when ready', 'går vidare när det passar'],
   bot_add: ['Sumar un bot', 'Add a bot', 'Lägg till bot'], bot_remove: ['Quitar un bot', 'Remove a bot', 'Ta bort bot'],
-  bot_hint: ['Los bots juegan a las cartas y a Cuatro en Línea.', 'Bots play the card games and Four in a Line.', 'Botar spelar kortspelen och Fyra i rad.'],
+  bot_hint: ['Los bots juegan a todo y ocupan los lugares que faltan.', 'Bots play every game and fill the empty seats.', 'Botarna spelar alla spel och fyller tomma platser.'],
   sound_on: ['Sonido: sí', 'Sound: on', 'Ljud: på'], sound_off: ['Sonido: no', 'Sound: off', 'Ljud: av'],
 
   g_who: ['¿Quién de Aquí?', 'Who Here?', 'Vem av Oss?'],
