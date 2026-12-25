@@ -1,4 +1,4 @@
-import { Game, deck, suit, rank, cardHTML, btn, SUITS, isInt, shuffle } from '../util.js';
+import { Game, deck, suit, rank, cardHTML, btn, SUITS, isInt, shuffle, last } from '../util.js';
 import { t } from '../i18n.js';
 const R8 = 6, R2 = 0, RQ = 10, RA = 12, HANDS = 3;
 export const worth = c => rank(c) === R8 ? 50 : rank(c) === RA ? 1 : Math.min(rank(c) + 2, 10);
@@ -17,7 +17,7 @@ class Eights extends Game {
   clock() { this.timer(this.on(this.who) ? 45 : 5); }
   presence() { if (this.phase === 'play' && this.on(this.who) !== (this.total > 5)) this.clock(); }
   step(n = 1) { const k = this.order.length; this.i = (((this.i + this.dir * n) % k) + k) % k; }
-  ok(c) { return rank(c) === R8 || suit(c) === this.suit || rank(c) === rank(this.disc.at(-1)); }
+  ok(c) { return rank(c) === R8 || suit(c) === this.suit || rank(c) === rank(last(this.disc)); }
   take(p, n) {
     let got = 0;
     while (n-- > 0) {
@@ -50,7 +50,7 @@ class Eights extends Game {
       else this.endTurn(r === RQ || (r === RA && this.order.length === 2) ? 2 : 1);
     } else if (a.t === 'draw' && !this.drew) {
       this.drew = true; const got = this.take(pid, 1);
-      if (!got || !this.ok(h.at(-1))) this.endTurn();
+      if (!got || !this.ok(last(h))) this.endTurn();
     } else if (a.t === 'pass' && this.drew) this.endTurn();
   }
   timeout() {
@@ -63,7 +63,7 @@ class Eights extends Game {
     if (this.phase === 'play' && this.who === p && this.drew) this.endTurn();
   }
   tv() {
-    return { phase: this.phase, n: this.n, m: HANDS, who: this.who, order: this.order, dir: this.dir, top: this.disc.at(-1), suit: this.suit, pending: !!this.pending, count: Object.fromEntries(this.order.map(p => [p, this.hands[p].length])), win: this.win, gain: this.gain };
+    return { phase: this.phase, n: this.n, m: HANDS, who: this.who, order: this.order, dir: this.dir, top: last(this.disc), suit: this.suit, pending: !!this.pending, count: Object.fromEntries(this.order.map(p => [p, this.hands[p].length])), win: this.win, gain: this.gain };
   }
   phone(pid) {
     const hand = [...this.hands[pid]].sort((a, b) => a % 52 - b % 52);

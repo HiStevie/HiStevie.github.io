@@ -2,6 +2,9 @@ export const rnd = n => Math.floor(Math.random() * n);
 export const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const clean = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+// Tv-webbläsare är ofta gamla och saknar .at() och findLastIndex().
+export const last = a => a[a.length - 1];
+export const lastIndex = (a, f) => { for (let i = a.length; i--;) if (f(a[i])) return i; return -1; };
 export const isInt = n => Number.isInteger(n);
 
 // Kort: 0-51, färg = c/13, valör = c%13 (0 = tvåa ... 12 = ess). Id över 51 = extra kortlek.

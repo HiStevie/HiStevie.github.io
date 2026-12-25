@@ -1,4 +1,4 @@
-import { Game, deck, rank, suit, cardHTML, btn } from '../util.js';
+import { Game, deck, rank, suit, cardHTML, btn, last } from '../util.js';
 import { t } from '../i18n.js';
 function rank5(h) {
   const cnt = {}; for (const c of h) cnt[rank(c)] = (cnt[rank(c)] || 0) + 1;
@@ -30,8 +30,8 @@ export function sidePots(ps) {
   for (const l of [...new Set(ps.map(p => p.total))].filter(x => x > 0).sort((a, b) => a - b)) {
     const amount = ps.reduce((s, p) => s + Math.max(0, Math.min(p.total, l) - prev), 0);
     const who = ps.filter(p => !p.folded && p.total >= l).map(p => p.pid); prev = l;
-    const last = pots.at(-1);
-    if (last && (!who.length || who.length === last.who.length)) last.amount += amount; else pots.push({ amount, who });
+    const prior = last(pots);
+    if (prior && (!who.length || who.length === prior.who.length)) prior.amount += amount; else pots.push({ amount, who });
   }
   return pots;
 }
@@ -71,7 +71,7 @@ class Poker extends Game {
     if (show) for (const x of ps) if (!x.folded) val[x.pid] = best([...this.p[x.pid].cards, ...this.board]);
     for (const pot of sidePots(ps)) {
       let w = pot.who;
-      if (show) { const top = w.map(q => val[q]).sort(cmp).at(-1); w = w.filter(q => cmp(val[q], top) === 0); }
+      if (show) { const top = last(w.map(q => val[q]).sort(cmp)); w = w.filter(q => cmp(val[q], top) === 0); }
       w = w.sort((a, b) => this.seat(a) - this.seat(b));
       const each = Math.floor(pot.amount / w.length); let odd = pot.amount % w.length;
       for (const q of w) { const n = each + (odd-- > 0 ? 1 : 0); this.score[q] += n; if (pot.who.length > 1 || !show || ps.filter(x => !x.folded).length === 1) won[q] = (won[q] || 0) + n; }

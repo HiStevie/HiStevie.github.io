@@ -1,10 +1,15 @@
 /* global qrcode */
-import { esc, clean } from './util.js';
+import { esc, clean, lastIndex } from './util.js';
 import { t, initLang, setLang, getLang, LANGS } from './i18n.js';
 import { byId } from './games/index.js';
 import { host, newCode, keepAwake } from './net.js';
 import { ctx, plate, langs, ranking } from './ui.js';
 initLang();
+const oops = e => {
+  const d = document.getElementById('oops') || document.body.appendChild(Object.assign(document.createElement('p'), { id: 'oops' }));
+  d.textContent = `${e?.message || e} · ${(navigator.userAgent.match(/(Chrome|Firefox|Version)\/[\d.]+/) || [''])[0]}`;
+};
+addEventListener('error', e => oops(e.error || e.message));
 const $ = s => document.querySelector(s), MAX = 16;
 const store = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} } };
 let code = store.get('sm-code') || newCode(), up = false, screen = 'lobby', game = null, mod = null, result = null, nextPid = 1, last = '', seen = '', cue = '';
@@ -36,7 +41,7 @@ function sync() {
   save(); chime();
   const list = pub(), base = { t: 's', screen, code, players: list, cap: cap(), gid: mod?.id, tvl: getLang(), result, votes: tally() };
   for (const p of players) if (p.conn?.open) {
-    try { p.conn.send({ ...base, me: p.pid, voted: votes.get(p.pid) ?? null, v: game && game.has(p.pid) ? JSON.parse(JSON.stringify(game.phone(p.pid))) : null }); } catch (e) { console.error(e); }
+    try { p.conn.send({ ...base, me: p.pid, voted: votes.get(p.pid) ?? null, v: game && game.has(p.pid) ? JSON.parse(JSON.stringify(game.phone(p.pid))) : null }); } catch (e) { console.error(e); oops(e); }
   }
   render(list);
 }
@@ -55,7 +60,7 @@ function chime() {
   else if (game.phase === 'reveal') tone(659, 988);
   else tone(440);
 }
-function act(fn) { try { fn(); } catch (e) { console.error(e); } sync(); }
+function act(fn) { try { fn(); } catch (e) { console.error(e); oops(e); } sync(); }
 
 function onConn(conn) {
   let me = null;
@@ -65,8 +70,9 @@ function onConn(conn) {
     if (m.t === 'join') {
       const token = clean(m.token, 40), name = clean(m.name, 14); if (!token || !name) return;
       me = players.find(p => p.token === token);
+      if (!me) { me = players.find(p => !p.on && !p.bot && p.name.toLowerCase() === name.toLowerCase()) || null; if (me) me.token = token; }
       if (!me) {
-        if (players.length >= MAX) { const i = game ? -1 : players.findLastIndex(p => p.bot); if (i < 0) { conn.send({ t: 'no', why: 'err_full' }); return; } players.splice(i, 1); }
+        if (players.length >= MAX) { const i = game ? -1 : lastIndex(players, p => p.bot); if (i < 0) { conn.send({ t: 'no', why: 'err_full' }); return; } players.splice(i, 1); }
         me = { token, pid: 'p' + nextPid++, color: freeColor(m.color) }; players.push(me);
       } else if (me.conn !== conn) { const old = me.conn; me.conn = null; old?.close(); }
       Object.assign(me, { conn, name, on: true, seen: Date.now() }); sync(); return;
@@ -79,7 +85,7 @@ function onConn(conn) {
     else if (!boss) return;
     else if (m.t === 'start' && screen !== 'game') start(String(m.id));
     else if (m.t === 'again' && screen === 'results') start(mod.id);
-    else if (m.t === 'bot' && screen !== 'game') { if (m.add && players.length < MAX) { let n = 1; while (players.some(p => p.name === 'Bot ' + n)) n++; const pid = 'p' + nextPid++; players.push({ token: 'bot-' + pid, pid, name: 'Bot ' + n, color: freeColor(), on: true, bot: true }); } else if (!m.add) { const i = players.findLastIndex(p => p.bot); if (i >= 0) players.splice(i, 1); } sync(); }
+    else if (m.t === 'bot' && screen !== 'game') { if (m.add && players.length < MAX) { let n = 1; while (players.some(p => p.name === 'Bot ' + n)) n++; const pid = 'p' + nextPid++; players.push({ token: 'bot-' + pid, pid, name: 'Bot ' + n, color: freeColor(), on: true, bot: true }); } else if (!m.add) { const i = lastIndex(players, p => p.bot); if (i >= 0) players.splice(i, 1); } sync(); }
     else if (m.t === 'lobby' && screen === 'results') lobby();
     else if (m.t === 'end' && screen === 'game') { game.abort?.(); finish(); sync(); }
     else if (m.t === 'tvlang' && LANGS.includes(m.l)) { setLang(m.l); last = ''; sync(); }
