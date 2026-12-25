@@ -37,4 +37,15 @@ for (const g of GAMES.filter(g => g.bot)) for (let run = 0; run < 50; run++) {
 { const ps = mk(4).map((p, i) => ({ ...p, bot: i > 0 }));
   for (let run = 0; run < 30; run++) { assert.equal(new (byId('words').Cls)(ps).teams.flat().length, 4); const W = new (byId('words').Cls)(ps); assert(W.teams.some(tm => tm[0] === 'p0')); assert(new (byId('scale').Cls)(ps).guides.every(q => q === 'p0')); } }
 assert(GAMES.every(g => g.bot));
+// Sammanställningen: en rad per fråga, med rätt och fel per spelare.
+for (const id of ['trivia', 'all', 'truth', 'near']) {
+  const ps = mk(3).map(p => ({ ...p, bot: true })), g = byId(id), G = new g.Cls(ps);
+  for (let k = 0; k < 3000 && !G.over; k++) {
+    if (G.phase === 'reveal') { G.act('p0', { t: 'next' }); continue; }
+    let move; const p = ps.find(p => (move = g.bot(G, p.pid)));
+    if (p) G.act(p.pid, move); else G.deadline -= 5000;
+  }
+  assert(G.over, id); assert.equal(G.log.length, G.qs.length, id);
+  assert(G.log.every(x => x.q && x.a != null && x.r.every(r => typeof r.ok === 'boolean')), id);
+}
 console.log('features ok');

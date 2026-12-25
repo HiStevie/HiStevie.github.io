@@ -4,7 +4,7 @@ import { NUMBERS } from '../content.js';
 const ROUNDS = 8, POINTS = [100, 60, 30];
 export const parse = v => { const s = String(v).replace(/\s/g, '').replace(',', '.'); return /^-?\d{1,9}(\.\d+)?$/.test(s) ? Number(s) : null; };
 class Near extends Game {
-  constructor(p) { super(p); this.qs = shuffle(NUMBERS).slice(0, ROUNDS); this.n = -1; this.next(); }
+  constructor(p) { super(p); this.qs = shuffle(NUMBERS).slice(0, ROUNDS); this.n = -1; this.log = []; this.next(); }
   next() {
     if (++this.n >= this.qs.length) return this.finish();
     [this.q, this.a, this.year] = this.qs[this.n]; this.g = {}; this.got = {}; this.phase = 'ask'; this.timer(35);
@@ -15,6 +15,7 @@ class Near extends Game {
       const place = all.filter(q => diff(q) < diff(p)).length;
       this.got[p] = (POINTS[place] ?? 0) + (diff(p) === 0 ? 50 : 0); this.score[p] += this.got[p];
     }
+    this.log.push({ q: this.q, a: String(this.a), r: all.map(pid => ({ pid, a: String(this.g[pid]), ok: this.got[pid] > 0 })) });
     this.phase = 'reveal'; this.timer(12);
   }
   presence() { if (this.phase === 'ask' && Object.keys(this.g).length && this.allDone(this.order, this.g)) this.reveal(); }

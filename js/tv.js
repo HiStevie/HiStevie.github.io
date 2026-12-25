@@ -2,6 +2,7 @@
 import { esc, clean, lastIndex } from './util.js';
 import { t, initLang, setLang, getLang, LANGS, LANG_NAMES, initSecond, setSecond, getSecond } from './i18n.js';
 import { rules } from './rules.js';
+import { reviewTV } from './review.js';
 import { byId } from './games/index.js';
 import { host, newCode, keepAwake } from './net.js';
 import { ctx, plate, langs, ranking } from './ui.js';
@@ -24,6 +25,7 @@ const $ = s => document.querySelector(s), MAX = 16;
 const store = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} } };
 let code = store.get('sm-code') || newCode(), up = false, screen = 'lobby', game = null, mod = null, result = null, nextPid = 1, last = '', seen = '', cue = '';
 const players = [], votes = new Map();
+let showReview = false; // resultatsidan: ställning eller rätta svar
 let peek = null; // spelet som ledaren läser om; visas i lobbyn
 const BOT_NAMES = ['Don Chispa', 'Doña Tuerca', 'Capitán Wifi', 'Sir Bip', 'Lady Byte', 'Turbo Nacho', 'Kung Kabel', 'Tant Skruv', 'Señor Taco', 'Agent Gurka', 'El Tostador', 'Blipp Blopp', 'Profe Churro', 'Mega Abuela', 'Dr. Bulle', 'Robo Rulle', 'Miss Mutter', 'Capitán Queso', 'Sergeant Sylt', 'Pixel Pelle', 'La Licuadora', 'Disco Dammsug', 'Baron Batteri', 'Tía Antena', 'Köttbulle 3000', 'Sr. Enchufe'];
 const botName = () => { const free = BOT_NAMES.filter(n => !players.some(p => p.name === n)); return free[Math.floor(Math.random() * free.length)] || 'Bot ' + nextPid; };
@@ -43,7 +45,7 @@ function start(id) {
   if (!m || ps.length < m.min || ps.length > m.max) return note(`start ${id} nekad: ${ps.length} spelare`);
   mod = m; result = null; peek = null; votes.clear(); seen = ''; game = new m.Cls(ps); screen = 'game'; sync(); note(`start ${id} klar, skärm: ${document.body.dataset.screen}`);
 }
-function finish() { result = { id: mod.id, score: game.score, team: game.winners?.() ?? null }; game = null; screen = 'results'; }
+function finish() { result = { id: mod.id, score: game.score, team: game.winners?.() ?? null, review: game.log?.length ? game.log : null }; showReview = false; game = null; screen = 'results'; }
 function lobby() { peek = null; game = null; result = null; screen = 'lobby'; for (let i = players.length; i--;) if (!players[i].on) players.splice(i, 1); sync(); }
 function sync() {
   if (game && !game.over) {
@@ -52,7 +54,7 @@ function sync() {
   }
   if (game?.over) finish();
   save(); chime();
-  const list = pub(), base = { t: 's', screen, code, players: list, cap: cap(), gid: mod?.id, tvl: getLang(), tvl2: getSecond() || '', result, votes: tally() };
+  const list = pub(), base = { t: 's', screen, code, players: list, cap: cap(), gid: mod?.id, tvl: getLang(), tvl2: getSecond() || '', result, showReview, votes: tally() };
   for (const p of players) if (p.conn?.open) {
     try { p.conn.send({ ...base, me: p.pid, voted: votes.get(p.pid) ?? null, v: game && game.has(p.pid) ? JSON.parse(JSON.stringify(game.phone(p.pid))) : null }); } catch (e) { console.error(e); oops(e); }
   }
@@ -103,6 +105,7 @@ function onConn(conn) {
     else if (m.t === 'lobby' && screen === 'results') lobby();
     else if (m.t === 'end' && screen === 'game') { game.abort?.(); finish(); sync(); }
     else if (m.t === 'peek' && screen !== 'game') { peek = byId(String(m.id))?.id ?? null; sync(); }
+    else if (m.t === 'review' && screen === 'results') { showReview = !showReview; last = ''; sync(); }
     else if (m.t === 'tvlang2') { setSecond(m.l); last = ''; sync(); }
     else if (m.t === 'tvlang' && LANGS.includes(m.l)) { setLang(m.l); last = ''; sync(); }
   });
@@ -127,8 +130,9 @@ function render(list = pub()) {
       ${mod.scores ? `<footer class="scores">${ranking(list, game.score).map(({ p, s }) => `<span>${plate(p)}<b>${s}</b></span>`).join('')}</footer>` : ''}`;
   } else {
     const r = ranking(list, result.score), first = r.filter(x => x.place === 1);
-    h = `<section class="results"><p class="kicker">${t('g_' + result.id)} · ${t('final')}</p><h1 class="ask">${result.team ? t('w_team_wins', { name: t(result.team) }) : first.length === 1 ? t('wins', { name: first[0].p.name }) : t('tie')}</h1>
-      <ol class="podium">${r.map(x => `<li class="${x.place === 1 ? 'first' : ''}"><b>${x.place}</b>${plate(x.p)}<strong>${esc(x.p.name)}</strong>${result.team ? '' : `<span>${x.s}</span>`}</li>`).join('')}</ol><p class="status">${t('cap_picks', { name: c.name(cap()) })}</p></section>`;
+    const toggle = result.review ? `<button type="button" class="ghost" data-review>${t(showReview ? 'show_ranking' : 'show_review')}</button>` : '';
+    h = showReview && result.review ? `<section class="results"><p class="kicker">${t('g_' + result.id)} · ${t('review')}</p>${reviewTV(result.review, c)}${toggle}</section>` : `<section class="results"><p class="kicker">${t('g_' + result.id)} · ${t('final')}</p><h1 class="ask">${result.team ? t('w_team_wins', { name: t(result.team) }) : first.length === 1 ? t('wins', { name: first[0].p.name }) : t('tie')}</h1>
+      <ol class="podium">${r.map(x => `<li class="${x.place === 1 ? 'first' : ''}"><b>${x.place}</b>${plate(x.p)}<strong>${esc(x.p.name)}</strong>${result.team ? '' : `<span>${x.s}</span>`}</li>`).join('')}</ol><p class="status">${t('cap_picks', { name: c.name(cap()) })}</p>${toggle}</section>`;
   }
   document.body.dataset.screen = screen;
   document.body.classList.toggle('peeking', screen === 'lobby' && !!peek);
@@ -139,6 +143,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.lang) { setLang(b.dataset.lang); sync(); }
   else if (b.dataset.lang2 !== undefined) { setSecond(b.dataset.lang2); last = ''; sync(); }
+  else if ('review' in b.dataset) { showReview = !showReview; last = ''; sync(); }
   else if (b.dataset.kick) kick(b.dataset.kick);
   else if ('sound' in b.dataset) { if (audio) { audio.close(); audio = null; } else { audio = new AudioContext(); tone(587, 880); } render(); }
   else if ('full' in b.dataset) document.documentElement.requestFullscreen?.().catch(() => {});

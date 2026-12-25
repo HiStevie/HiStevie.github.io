@@ -5,7 +5,7 @@ const ROUNDS = 10;
 const YES = ['Verdad', 'True', 'Sant'], NO = ['Mentira', 'False', 'Falskt'];
 // Alla svarar samtidigt. Två varianter: fyra alternativ, eller sant/falskt.
 class AllQuiz extends Game {
-  constructor(p, items) { super(p); this.qs = shuffle(items).slice(0, ROUNDS); this.n = -1; this.next(); }
+  constructor(p, items) { super(p); this.qs = shuffle(items).slice(0, ROUNDS); this.n = -1; this.log = []; this.next(); }
   next() {
     if (++this.n >= this.qs.length) return this.finish();
     this.load(this.qs[this.n]); this.ans = {}; this.got = {}; this.phase = 'ask'; this.timer(20);
@@ -15,6 +15,7 @@ class AllQuiz extends Game {
       this.got[p] = x.i === this.good ? 100 + Math.round(50 * x.left) : 0;
       this.score[p] += this.got[p];
     }
+    this.log.push({ q: this.q, a: this.opts[this.good], r: Object.entries(this.ans).map(([pid, x]) => ({ pid, a: this.opts[x.i], ok: x.i === this.good })) });
     this.phase = 'reveal'; this.timer(9);
   }
   presence() { if (this.phase === 'ask' && Object.keys(this.ans).length && this.allDone(this.order, this.ans)) this.reveal(); }

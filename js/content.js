@@ -38,7 +38,7 @@ export const TRIVIA = [
 [['¿Cuál es el número primo más pequeño?','What is the smallest prime number?','Vilket är det minsta primtalet?'],'2','0','1','3'],
 [['¿Qué metal es líquido a temperatura ambiente?','Which metal is liquid at room temperature?','Vilken metall är flytande vid rumstemperatur?'],['Mercurio','Mercury','Kvicksilver'],['Plomo','Lead','Bly'],['Estaño','Tin','Tenn'],['Zinc','Zinc','Zink']],
 [['¿En qué continente está Egipto en su mayor parte?','On which continent is most of Egypt?','På vilken kontinent ligger större delen av Egypten?'],['África','Africa','Afrika'],['Asia','Asia','Asien'],['Europa','Europe','Europa'],['Oceanía','Oceania','Oceanien']],
-[['¿Cómo se llama la cría de la rana?','What is a young frog called?','Vad kallas en grodunge?'],['Renacuajo','Tadpole','Grodyngel'],['Larva','Maggot','Mask'],['Alevín','Fry','Fiskyngel'],['Cachorro','Cub','Valp']],
+[['¿Cómo se llama la cría de la rana?','What is a young frog called?','Vad kallas en grodunge?'],['Renacuajo','Tadpole','Grodyngel'],['Oruga','Caterpillar','Fjärilslarv'],['Alevín','Fry','Fiskyngel'],['Cachorro','Cub','Valp']],
 [['¿Qué órgano bombea la sangre?','Which organ pumps blood?','Vilket organ pumpar blod?'],['Corazón','Heart','Hjärtat'],['Pulmón','Lung','Lungan'],['Hígado','Liver','Levern'],['Riñón','Kidney','Njuren']],
 [['¿Qué ciudad es la capital de Canadá?','Which city is the capital of Canada?','Vilken stad är Kanadas huvudstad?'],'Ottawa','Toronto','Montreal','Vancouver'],
 ];
@@ -137,7 +137,7 @@ export const TRUTHS = [
 [["La miel puede conservarse durante siglos.","Honey can keep for centuries.","Honung kan hålla i århundraden."],true],
 [["Australia es más ancha que la Luna.","Australia is wider than the Moon.","Australien är bredare än månen."],true],
 [["Los peces dorados solo recuerdan tres segundos.","Goldfish only remember things for three seconds.","Guldfiskar minns bara i tre sekunder."],false],
-[["Un día en Venus dura más que un año en Venus.","A day on Venus is longer than a year on Venus.","Ett dygn på Venus är längre än ett år på Venus."],true],
+[["Venus tarda más en girar sobre su eje que en dar la vuelta al Sol.","Venus takes longer to spin once than to orbit the Sun.","Venus tar längre tid på sig att snurra ett varv än att gå runt solen."],true],
 [["El monte Everest es la montaña más alta sobre el nivel del mar.","Mount Everest is the highest mountain above sea level.","Mount Everest är det högsta berget över havet."],true],
 [["Las avestruces esconden la cabeza en la arena.","Ostriches bury their heads in the sand.","Strutsar gömmer huvudet i sanden."],false],
 [["Los seres humanos usan solo el diez por ciento del cerebro.","Humans only use ten percent of their brains.","Människor använder bara tio procent av hjärnan."],false],

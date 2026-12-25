@@ -3,14 +3,14 @@ import { L, t, both } from '../i18n.js';
 import { TRIVIA } from '../content.js';
 const ROUNDS = 10;
 class Trivia extends Game {
-  constructor(p) { super(p); this.qs = shuffle(TRIVIA).slice(0, ROUNDS); this.n = -1; this.next(); }
+  constructor(p) { super(p); this.qs = shuffle(TRIVIA).slice(0, ROUNDS); this.n = -1; this.log = []; this.next(); }
   next() {
     if (++this.n >= this.qs.length) return this.finish();
     const [q, ...a] = this.qs[this.n], ord = shuffle([0, 1, 2, 3]);
     this.q = q; this.opts = ord.map(i => a[i]); this.good = ord.indexOf(0);
-    this.locked = []; this.who = null; this.phase = 'open'; this.timer(25);
+    this.locked = []; this.said = []; this.who = null; this.phase = 'open'; this.timer(25);
   }
-  reveal() { this.phase = 'reveal'; this.timer(7); }
+  reveal() { this.log.push({ q: this.q, a: this.opts[this.good], r: this.said }); this.phase = 'reveal'; this.timer(7); }
   wrong() {
     this.score[this.who] -= 50; this.locked.push(this.who);
     this.who = null;
@@ -24,10 +24,11 @@ class Trivia extends Game {
   act(pid, a) {
     if (a.t === 'buzz' && this.phase === 'open' && !this.locked.includes(pid)) { this.who = pid; this.phase = 'answer'; this.timer(10); }
     else if (a.t === 'ans' && this.phase === 'answer' && pid === this.who && isInt(a.i)) {
+      this.said.push({ pid, a: this.opts[a.i] ?? null, ok: a.i === this.good });
       if (a.i === this.good) { this.score[pid] += 100; this.reveal(); } else this.wrong();
     } else if (a.t === 'next' && this.phase === 'reveal') this.next();
   }
-  timeout() { this.phase === 'reveal' ? this.next() : this.phase === 'answer' ? this.wrong() : this.reveal(); }
+  timeout() { this.phase === 'reveal' ? this.next() : this.phase === 'answer' ? (this.said.push({ pid: this.who, a: null, ok: false }), this.wrong()) : this.reveal(); }
   tv() { return { phase: this.phase, n: this.n + 1, m: this.qs.length, q: this.q, opts: this.opts, who: this.who, locked: this.locked, good: this.phase === 'reveal' ? this.good : null }; }
   phone() { return this.tv(); }
 }

@@ -1,6 +1,7 @@
 import { esc, clean } from './util.js';
 import { t, initLang, setLang, LANGS, LANG_NAMES } from './i18n.js';
 import { rules } from './rules.js';
+import { reviewPhone } from './review.js';
 import { GAMES, byId } from './games/index.js';
 import { Link, keepAwake } from './net.js';
 import { ctx, plate, langs, ranking, COLORS } from './ui.js';
@@ -52,7 +53,8 @@ function render() {
     } else if (S.screen === 'results') {
       const mine = ranking(S.players, S.result.score).find(x => x.p.pid === S.me);
       body = `<p class="big">${S.result.team ? t('w_team_wins', { name: t(S.result.team) }) : mine ? t('your_place', { n: mine.place }) : t('look_tv')}</p>` +
-        (boss ? `<div class="stack">${fits(byId(S.result.id)) ? `<button type="button" class="btn" data-m="again">${t('again')}</button>` : ''}<button type="button" class="btn ghost" data-m="lobby">${t('other')}</button></div>` : `<p class="hint">${t('wait_pick2', { name: c.name(S.cap) })}</p>`  + `<p class="hint">${t('vote_next')}</p>` + menu());
+        (boss ? `<div class="stack">${S.result.review ? `<button type="button" class="btn alt" data-m="review">${t(S.showReview ? 'show_ranking' : 'show_review')}</button>` : ''}${fits(byId(S.result.id)) ? `<button type="button" class="btn" data-m="again">${t('again')}</button>` : ''}<button type="button" class="btn ghost" data-m="lobby">${t('other')}</button></div>` : `<p class="hint">${t('wait_pick2', { name: c.name(S.cap) })}</p>`  + `<p class="hint">${t('vote_next')}</p>` + menu());
+      if (S.result.review) body += reviewPhone(S.result.review, S.me);
     } else if (boss) body = `<h2>${t('you_pick')}</h2>${menu()}<div class="pair"><button type="button" class="btn ghost" data-bot="1">${t('bot_add')}</button><button type="button" class="btn ghost" data-bot="0" ${bots ? '' : 'disabled'}>${t('bot_remove')}</button></div><p class="hint">${t('bot_hint')}</p><p class="hint">${t('tv_lang')}</p>${langs(S.tvl, 'data-tvl')}<p class="hint">${t('tv_lang2')}</p><div class="langs" role="group">${['', ...LANGS].map(l => `<button type="button" data-tvl2="${l}" aria-pressed="${l === S.tvl2}">${l ? LANG_NAMES[l] : t('none')}</button>`).join('')}</div>`;
     else body = `<p class="big">${t('wait_pick')}</p><p class="hint">${t('wait_pick2', { name: c.name(S.cap) })}</p><p class="hint">${t('vote_next')}</p>${menu()}`;
     if (S.screen === 'game') foot = `<button type="button" class="quiet" data-help aria-expanded="${help}">${t('help')}</button>${help ? rules(S.gid) : ''}` + foot;
