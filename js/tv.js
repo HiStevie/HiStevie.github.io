@@ -7,27 +7,53 @@ import { ctx, plate, langs, ranking } from './ui.js';
 initLang();
 const $ = s => document.querySelector(s), MAX = 16;
 const store = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} } };
-let code = store.get('sm-code') || newCode(), up = false, screen = 'lobby', game = null, mod = null, result = null, nextPid = 1, last = '';
-const players = [];
+let code = store.get('sm-code') || newCode(), up = false, screen = 'lobby', game = null, mod = null, result = null, nextPid = 1, last = '', seen = '', cue = '';
+const players = [], votes = new Map();
+// Platserna sparas så att ledaren och färgerna finns kvar om tv-sidan laddas om.
+try { const s = JSON.parse(store.get('sm-players')); nextPid = s.next; for (const p of s.list) players.push({ ...p, on: !!p.bot, seen: Date.now() }); } catch {}
+const save = () => store.set('sm-players', JSON.stringify({ next: nextPid, list: players.map(({ token, pid, name, color, bot }) => ({ token, pid, name, color, bot })) }));
 const on = () => players.filter(p => p.on);
-const cap = () => (on()[0] || players[0])?.pid ?? null;
-const pub = () => players.map(p => ({ pid: p.pid, name: p.name, color: p.color, on: p.on, in: game ? game.has(p.pid) : true }));
+const humans = () => players.filter(p => !p.bot);
+const cap = () => (humans().find(p => p.on) || humans()[0])?.pid ?? null;
+const tally = () => { const n = {}; for (const [pid, id] of votes) if (players.some(p => p.pid === pid && p.on)) n[id] = (n[id] || 0) + 1; return n; };
+const freeColor = want => { const used = players.map(p => p.color), free = [...Array(16).keys()].filter(c => !used.includes(c)); return free.includes(want) ? want : free[0] ?? 0; };
+const pub = () => players.map(p => ({ pid: p.pid, name: p.name, color: p.color, on: p.on, bot: !!p.bot, in: game ? game.has(p.pid) : true }));
 const joinURL = () => { const u = new URL('./', location.href); u.search = ''; const x = new URLSearchParams(location.search).get('peer'); u.searchParams.set('r', code); if (x) u.searchParams.set('peer', x); return u; };
 
 function start(id) {
-  const m = byId(id), ps = on();
+  const m = byId(id), ps = on().filter(p => m?.bot || !p.bot);
   if (!m || ps.length < m.min || ps.length > m.max) return;
-  mod = m; result = null; game = new m.Cls(ps); screen = 'game'; sync();
+  mod = m; result = null; votes.clear(); seen = ''; game = new m.Cls(ps); screen = 'game'; sync();
 }
 function finish() { result = { id: mod.id, score: game.score, team: game.winners?.() ?? null }; game = null; screen = 'results'; }
 function lobby() { game = null; result = null; screen = 'lobby'; for (let i = players.length; i--;) if (!players[i].on) players.splice(i, 1); sync(); }
 function sync() {
+  if (game && !game.over) {
+    const here = players.map(p => +p.on).join('');
+    if (here !== seen) { seen = here; try { game.presence(); } catch (e) { console.error(e); } }
+  }
   if (game?.over) finish();
-  const list = pub(), base = { t: 's', screen, code, players: list, cap: cap(), gid: mod?.id, tvl: getLang(), result };
+  save(); chime();
+  const list = pub(), base = { t: 's', screen, code, players: list, cap: cap(), gid: mod?.id, tvl: getLang(), result, votes: tally() };
   for (const p of players) if (p.conn?.open) {
-    try { p.conn.send({ ...base, me: p.pid, v: game && game.has(p.pid) ? JSON.parse(JSON.stringify(game.phone(p.pid))) : null }); } catch (e) { console.error(e); }
+    try { p.conn.send({ ...base, me: p.pid, voted: votes.get(p.pid) ?? null, v: game && game.has(p.pid) ? JSON.parse(JSON.stringify(game.phone(p.pid))) : null }); } catch (e) { console.error(e); }
   }
   render(list);
+}
+// Ljud: korta toner när något händer. Slås på med knappen i lobbyn (webbläsaren kräver ett klick).
+let audio = null;
+function tone(...notes) {
+  if (!audio) return;
+  notes.forEach((f, i) => { const o = audio.createOscillator(), g = audio.createGain(), at = audio.currentTime + i * .11; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.18, at); g.gain.exponentialRampToValueAtTime(.001, at + .22); o.connect(g).connect(audio.destination); o.start(at); o.stop(at + .23); });
+}
+function chime() {
+  const now = screen === 'game' ? `${mod.id} ${game.phase} ${game.n} ${game.who ?? game.turn ?? ''}` : `${screen} ${on().length}`;
+  if (now === cue) return;
+  const was = cue; cue = now;
+  if (screen === 'results') tone(523, 659, 784, 1047);
+  else if (screen === 'lobby') { if (on().length > +was.split(' ')[1]) tone(587, 880); }
+  else if (game.phase === 'reveal') tone(659, 988);
+  else tone(440);
 }
 function act(fn) { try { fn(); } catch (e) { console.error(e); } sync(); }
 
@@ -40,19 +66,20 @@ function onConn(conn) {
       const token = clean(m.token, 40), name = clean(m.name, 14); if (!token || !name) return;
       me = players.find(p => p.token === token);
       if (!me) {
-        if (players.length >= MAX) { conn.send({ t: 'no', why: 'err_full' }); return; }
-        const used = players.map(p => p.color), free = [...Array(16).keys()].filter(c => !used.includes(c));
-        me = { token, pid: 'p' + nextPid++, color: free[0] ?? 0 }; players.push(me);
+        if (players.length >= MAX) { const i = game ? -1 : players.findLastIndex(p => p.bot); if (i < 0) { conn.send({ t: 'no', why: 'err_full' }); return; } players.splice(i, 1); }
+        me = { token, pid: 'p' + nextPid++, color: freeColor(m.color) }; players.push(me);
       } else if (me.conn !== conn) { const old = me.conn; me.conn = null; old?.close(); }
       Object.assign(me, { conn, name, on: true, seen: Date.now() }); sync(); return;
     }
     if (!me || me.conn !== conn) return;
     const boss = me.pid === cap();
-    if (m.t === 'act' && game && game.has(me.pid) && m.a && typeof m.a === 'object') act(() => game.act(me.pid, m.a));
+    if (m.t === 'act') { if (game && game.has(me.pid) && m.a && typeof m.a === 'object' && (m.a.t !== 'next' || boss)) act(() => game.act(me.pid, m.a)); }
+    else if (m.t === 'vote') { if (screen !== 'game' && byId(String(m.id))) { votes.get(me.pid) === m.id ? votes.delete(me.pid) : votes.set(me.pid, String(m.id)); sync(); } }
     else if (m.t === 'bye') { const p = me; me = null; drop(p, !game?.has(p.pid)); }
     else if (!boss) return;
     else if (m.t === 'start' && screen !== 'game') start(String(m.id));
     else if (m.t === 'again' && screen === 'results') start(mod.id);
+    else if (m.t === 'bot' && screen !== 'game') { if (m.add && players.length < MAX) { let n = 1; while (players.some(p => p.name === 'Bot ' + n)) n++; const pid = 'p' + nextPid++; players.push({ token: 'bot-' + pid, pid, name: 'Bot ' + n, color: freeColor(), on: true, bot: true }); } else if (!m.add) { const i = players.findLastIndex(p => p.bot); if (i >= 0) players.splice(i, 1); } sync(); }
     else if (m.t === 'lobby' && screen === 'results') lobby();
     else if (m.t === 'end' && screen === 'game') { game.abort?.(); finish(); sync(); }
     else if (m.t === 'tvlang' && LANGS.includes(m.l)) { setLang(m.l); last = ''; sync(); }
@@ -67,14 +94,14 @@ function render(list = pub()) {
   if (screen === 'lobby') {
     const u = joinURL(), q = qrcode(0, 'M'); q.addData(u.href); q.make();
     h = `<section class="lobby"><div class="brand"><h1 class="logo">Sobremesa</h1><p>${t('tagline')}</p>
-      <div class="langwrap">${langs()}<button type="button" class="ghost" data-full>${t('full')}</button></div></div>
+      <div class="langwrap">${langs()}<button type="button" class="ghost" data-full>${t('full')}</button><button type="button" class="ghost" data-sound aria-pressed="${!!audio}">${t(audio ? 'sound_on' : 'sound_off')}</button></div></div>
       <div class="join"><div class="qr" role="img" aria-label="QR">${q.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}</div>
       <div><p class="scan">${t('scan')}</p><p class="url">${t('or_go', { url: u.host + u.pathname })}</p><p class="kicker">${t('code')}</p><p class="code">${code}</p></div></div></section>
       <section class="tablecloth"><div class="row places">${list.length ? list.map(p => `<button type="button" class="place" data-kick="${p.pid}" aria-label="${t('remove', { name: p.name })}">${plate(p)}<strong>${esc(p.name)}</strong></button>`).join('') : `<p class="empty">${t('empty_table')}</p>`}</div>
-      <p class="status">${!up ? t('tv_net') : list.length ? t('cap_picks', { name: c.name(cap()) }) : ''}</p></section>`;
+      <p class="status">${!up ? t('tv_net') : cap() ? t('cap_picks', { name: c.name(cap()) }) : ''}</p>${Object.keys(tally()).length ? `<p class="votes">${t('votes')}: ${Object.entries(tally()).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, n]) => `${t('g_' + id)} ♥${n}`).join(' · ')}</p>` : ''}</section>`;
   } else if (screen === 'game') {
     h = `<header class="bar"><span class="logo">Sobremesa</span><strong>${t('g_' + mod.id)}</strong><span class="bcode">${code}</span></header><section class="stage g-${mod.id}">${mod.tv(JSON.parse(JSON.stringify(game.tv())), c)}</section>
-      ${['trivia', 'quips', 'scale'].includes(mod.id) ? `<footer class="scores">${ranking(list, game.score).map(({ p, s }) => `<span>${plate(p)}<b>${s}</b></span>`).join('')}</footer>` : ''}`;
+      ${mod.scores ? `<footer class="scores">${ranking(list, game.score).map(({ p, s }) => `<span>${plate(p)}<b>${s}</b></span>`).join('')}</footer>` : ''}`;
   } else {
     const r = ranking(list, result.score), first = r.filter(x => x.place === 1);
     h = `<section class="results"><p class="kicker">${t('g_' + result.id)} · ${t('final')}</p><h1 class="ask">${result.team ? t('w_team_wins', { name: t(result.team) }) : first.length === 1 ? t('wins', { name: first[0].p.name }) : t('tie')}</h1>
@@ -87,15 +114,21 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.lang) { setLang(b.dataset.lang); sync(); }
   else if (b.dataset.kick) kick(b.dataset.kick);
+  else if ('sound' in b.dataset) { if (audio) { audio.close(); audio = null; } else { audio = new AudioContext(); tone(587, 880); } render(); }
   else if ('full' in b.dataset) document.documentElement.requestFullscreen?.().catch(() => {});
 });
 setInterval(() => {
   const now = Date.now(); let ch = false;
-  for (const p of players) if (p.on && now - p.seen > 10000) { p.on = false; ch = true; }
+  for (const p of players) if (p.on && !p.bot && now - p.seen > 10000) { p.on = false; ch = true; }
   if (ch) sync();
   if (game?.deadline && now >= game.deadline) act(() => game.timeout());
   $('#time').style.transform = `scaleX(${game?.deadline ? Math.max(0, (game.deadline - now) / 1000 / game.total) : 0})`;
 }, 250);
+// Datorspelarna gör ett drag i taget så att man hinner följa med.
+setInterval(() => {
+  if (!game || !mod.bot || !humans().some(p => p.on)) return;
+  for (const p of players) if (p.bot && game.has(p.pid)) { const a = mod.bot(game, p.pid); if (a) return act(() => game.act(p.pid, a)); }
+}, 1100);
 host(() => code, {
   onOpen: () => { up = true; store.set('sm-code', code); render(); },
   onTaken: n => { up = false; if (n > 4) code = newCode(); render(); },

@@ -102,3 +102,25 @@ export const SCALES = [
 ];
 
 export const WORDS = `sol|sun|sol;luna|moon|måne;playa|beach|strand;bosque|forest|skog;reloj|clock|klocka;llave|key|nyckel;puente|bridge|bro;tren|train|tåg;avión|plane|flygplan;barco|boat|båt;queso|cheese|ost;pan|bread|bröd;huevo|egg|ägg;café|coffee|kaffe;limón|lemon|citron;manzana|apple|äpple;azúcar|sugar|socker;sal|salt|salt;cuchillo|knife|kniv;plato|plate|tallrik;mesa|table|bord;silla|chair|stol;cama|bed|säng;puerta|door|dörr;ventana|window|fönster;espejo|mirror|spegel;libro|book|bok;carta|letter|brev;lápiz|pencil|penna;escuela|school|skola;hospital|hospital|sjukhus;iglesia|church|kyrka;castillo|castle|slott;rey|king|kung;reina|queen|drottning;dragón|dragon|drake;fantasma|ghost|spöke;robot|robot|robot;pirata|pirate|pirat;tesoro|treasure|skatt;mapa|map|karta;isla|island|ö;volcán|volcano|vulkan;nieve|snow|snö;lluvia|rain|regn;viento|wind|vind;fuego|fire|eld;hielo|ice|is;río|river|flod;montaña|mountain|berg;perro|dog|hund;gato|cat|katt;caballo|horse|häst;vaca|cow|ko;cerdo|pig|gris;gallina|hen|höna;pez|fish|fisk;tiburón|shark|haj;ballena|whale|val;águila|eagle|örn;abeja|bee|bi;araña|spider|spindel;serpiente|snake|orm;mono|monkey|apa;oso|bear|björn;lobo|wolf|varg;elefante|elephant|elefant;corona|crown|krona;anillo|ring|ring;zapato|shoe|sko;sombrero|hat|hatt;abrigo|coat|kappa;botón|button|knapp;aguja|needle|nål;cuerda|rope|rep;martillo|hammer|hammare;clavo|nail|spik;motor|engine|motor;rueda|wheel|hjul;bicicleta|bicycle|cykel;semáforo|traffic light|trafikljus;calle|street|gata;jardín|garden|trädgård;flor|flower|blomma;árbol|tree|träd;raíz|root|rot;piedra|stone|sten;oro|gold|guld;moneda|coin|mynt;banco|bank|bank;ladrón|thief|tjuv;policía|police|polis;médico|doctor|läkare;corazón|heart|hjärta;ojo|eye|öga;mano|hand|hand;diente|tooth|tand;sangre|blood|blod;sueño|dream|dröm;música|music|musik;guitarra|guitar|gitarr;tambor|drum|trumma;baile|dance|dans;fiesta|party|fest;globo|balloon|ballong;pastel|cake|tårta;vela|candle|ljus;regalo|gift|present;juguete|toy|leksak;pelota|ball|boll;cámara|camera|kamera;teléfono|phone|telefon;pantalla|screen|skärm;estrella|star|stjärna;cohete|rocket|raket;planeta|planet|planet;submarino|submarine|ubåt;faro|lighthouse|fyr;ancla|anchor|ankare;desierto|desert|öken;cactus|cactus|kaktus;túnel|tunnel|tunnel;torre|tower|torn`.split(';').map(w => w.split('|'));
+
+// ¿Quién de Aquí? / Who Here? / Vem av Oss?
+export const WHO = [
+['¿Quién llegaría tarde a su propia fiesta?', 'Who would be late to their own party?', 'Vem skulle komma för sent till sin egen fest?'],
+['¿Quién sobreviviría más tiempo en una isla desierta?', 'Who would survive longest on a desert island?', 'Vem skulle klara sig längst på en öde ö?'],
+['¿Quién se come el último pedazo sin preguntar?', 'Who eats the last slice without asking?', 'Vem tar sista biten utan att fråga?'],
+['¿Quién sería famoso por accidente?', 'Who would become famous by accident?', 'Vem skulle bli känd av en slump?'],
+['¿Quién se duerme primero viendo una película?', 'Who falls asleep first during a movie?', 'Vem somnar först framför en film?'],
+['¿Quién adoptaría diez gatos?', 'Who would adopt ten cats?', 'Vem skulle skaffa tio katter?'],
+['¿Quién habla con las plantas?', 'Who talks to their plants?', 'Vem pratar med sina blommor?'],
+['¿Quién se perdería en su propio barrio?', 'Who would get lost in their own neighbourhood?', 'Vem skulle gå vilse i sina egna kvarter?'],
+['¿Quién ganaría un concurso de cocina?', 'Who would win a cooking contest?', 'Vem skulle vinna en matlagningstävling?'],
+['¿Quién canta más fuerte en la regadera?', 'Who sings loudest in the shower?', 'Vem sjunger högst i duschen?'],
+['¿Quién olvidaría un cumpleaños importante?', 'Who would forget an important birthday?', 'Vem skulle glömma en viktig födelsedag?'],
+['¿Quién negociaría mejor en un mercado?', 'Who would haggle best at a market?', 'Vem prutar bäst på marknaden?'],
+['¿Quién lloraría con un comercial?', 'Who would cry at a commercial?', 'Vem skulle gråta till en reklamfilm?'],
+['¿Quién sería el primero en huir de una araña?', 'Who would be first to run from a spider?', 'Vem flyr först från en spindel?'],
+['¿Quién contestaría un mensaje tres días después?', 'Who replies to a message three days later?', 'Vem svarar på ett meddelande efter tre dagar?'],
+['¿Quién mandaría en un grupo sin que nadie se lo pida?', 'Who takes charge without being asked?', 'Vem tar kommandot utan att någon bett om det?'],
+['¿Quién gastaría un premio de la lotería en una semana?', 'Who would spend lottery winnings in a week?', 'Vem skulle göra slut på en lotterivinst på en vecka?'],
+['¿Quién haría un viaje sin planear nada?', 'Who would go on a trip with no plan at all?', 'Vem skulle resa iväg utan någon plan?'],
+];

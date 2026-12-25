@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/sim.mjs",
+    "test": "node tests/sim.mjs && node tests/features.mjs",
     "test:layout": "node tests/layout.mjs",
     "test:e2e": "node tests/e2e.mjs"
   },

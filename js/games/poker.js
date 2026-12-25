@@ -14,9 +14,14 @@ function rank5(h) {
   return [0, ...rs];
 }
 export const cmp = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) { const d = (a[i] ?? 0) - (b[i] ?? 0); if (d) return d; } return 0; };
+// Bästa femkortshanden av 5 till 7 kort.
 export function best(cards) {
-  let top = null; const n = cards.length;
-  for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { const v = rank5(cards.filter((_, i) => i !== a && i !== b)); if (!top || cmp(v, top) > 0) top = v; }
+  let top = null;
+  const pick = (from, h) => {
+    if (h.length === 5) { const v = rank5(h); if (!top || cmp(v, top) > 0) top = v; return; }
+    for (let i = from; i <= cards.length - (5 - h.length); i++) pick(i + 1, [...h, cards[i]]);
+  };
+  pick(0, []);
   return top;
 }
 // ps: [{pid, total, folded}] -> [{amount, who: [pid]}]
@@ -46,6 +51,7 @@ class Poker extends Game {
     this.put(this.order[s], this.sb); this.put(this.order[b], this.bb);
     this.cur = this.bb; this.minRaise = this.bb; this.phase = 'play'; this.i = b; this.advance();
   }
+  presence() { if (this.phase === 'play' && this.on(this.who) !== (this.total > 5)) this.timer(this.on(this.who) ? 45 : 5); }
   put(q, n) { n = Math.min(n, this.score[q]); this.score[q] -= n; this.p[q].bet += n; this.p[q].total += n; }
   get who() { return this.order[this.i]; }
   advance() {
@@ -103,6 +109,15 @@ class Poker extends Game {
 const wins = (v, c) => Object.entries(v.result.won).map(([q, n]) => t('p_wins', { name: c.name(q), n }) + (v.result.show ? ` · ${t('h' + v.result.kind[q])}` : '')).join('<br>');
 export default {
   id: 'poker', min: 2, max: 9, icon: '♠', kind: 'cards', Cls: Poker,
+  bot: (G, pid) => {
+    if (G.phase !== 'play' || G.who !== pid) return null;
+    const x = G.p[pid], [a, b] = x.cards, call = G.cur - x.bet;
+    const made = G.board.length ? best([...x.cards, ...G.board])[0] : rank(a) === rank(b) ? (rank(a) >= 8 ? 2 : 1) : Math.max(rank(a), rank(b)) >= 11 ? 1 : 0;
+    if (made >= 2 && !x.acted && Math.random() < .6) return { t: 'raise', val: G.cur + G.minRaise * 2 };
+    if (call > G.bb * 2 && !made && Math.random() < .85) return { t: 'fold' };
+    if (call > G.score[pid] / 2 && made < 2) return { t: 'fold' };
+    return { t: 'call' };
+  },
   tv: (v, c) => `<p class="kicker">${t('p_blinds', { a: v.blinds[0], b: v.blinds[1] })}</p>
     <div class="felt"><div class="cards board">${[0, 1, 2, 3, 4].map(i => v.board[i] === undefined ? '<span class="card slot xl"></span>' : cardHTML(v.board[i], 'xl')).join('')}</div><p class="pot">${t('p_pot')} <b>${v.pot}</b></p></div>
     <p class="status">${v.phase === 'reveal' ? wins(v, c) : t('turn_of', { name: c.name(v.who) })}</p>

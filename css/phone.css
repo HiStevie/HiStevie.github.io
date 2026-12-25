@@ -37,3 +37,9 @@ button.cbtn{transform:translateY(-.25rem)}button.cbtn .card{box-shadow:0 0 0 3px
 .suits{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}.suits .suit{font-size:2.6rem}
 .mine{font-size:2rem;flex-wrap:wrap}.mine .sum{font-size:1.4rem}.small .card{font-size:1rem}.gone{opacity:.35}
 .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem}.chip{aspect-ratio:1;border-radius:50%;padding:0;border:.35rem dashed #fffaf0;box-shadow:none;background:#3b7fc4;color:#fff}.c50{background:var(--chile)}.c100{background:#1c2a27}.c500{background:#7a4bb5}
+
+.swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:.45rem}.swatches button{aspect-ratio:1;border-radius:50%;background:var(--c)}.swatches [aria-pressed=true]{box-shadow:0 0 0 .2rem var(--night),0 0 0 .36rem var(--milk)}
+.poll{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem}.poll button{padding:.55rem .8rem;border-radius:2rem;background:var(--lift);font-weight:600}.poll [aria-pressed=true]{background:var(--milk);color:var(--ink)}
+.heart{font-style:normal;font-weight:800;color:var(--chile);background:var(--milk);border-radius:1rem;padding:0 .4rem;margin-left:.2rem}
+.lost button{text-decoration:underline;margin-left:.4rem}
+.drops{display:grid;grid-template-columns:repeat(7,1fr);gap:.3rem}.drops .btn{min-height:3rem;padding:0}

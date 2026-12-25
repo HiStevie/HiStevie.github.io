@@ -14,12 +14,17 @@ Tv:n visar spelet och mobilerna är handkontroller. Varje person väljer språk 
 | Snabbfinger | Dedo Rápido | Quick Finger | 1–16 |
 | Lös Tunga | Lengua Suelta | Loose Tongue | 3–16 |
 | Lagom | Al Punto | Just Right | 2–16 |
+| Vem av Oss? | ¿Quién de Aquí? | Who Here? | 3–16 |
+| Fyra i rad | Cuatro en Línea | Four in a Line | 2 |
 | Nyckelord | Palabra Clave | Key Word | 4–16 |
 | Vändåtta | Ocho Loco | Crazy Eight | 2–10 |
 | Tjugoett | Veintiuno | Twenty-One | 1–8 |
 | Bordspoker | Póker de Mesa | Table Poker | 2–9 |
 
 Marker i kortspelen är bara på låtsas.
+
+Den som gick med först kan lägga till botar till kortspelen och Fyra i rad. Alla andra kan rösta på nästa spel.
+Ljudet slås på med knappen i tv:ns lobby.
 
 ## Lägg upp på GitHub Pages
 

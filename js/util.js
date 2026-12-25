@@ -30,5 +30,6 @@ export class Game {
   on(pid) { return !!this.players.find(p => p.pid === pid)?.on; }
   has(pid) { return this.order.includes(pid); }
   allDone(list, map) { return list.filter(p => this.on(p)).every(p => p in map); }
+  presence() {}
   finish() { this.over = true; this.deadline = null; }
 }

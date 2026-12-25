@@ -18,6 +18,10 @@ class Scale extends Game {
     if (got.length) { const avg = Math.round(got.reduce((s, x) => s + x[1], 0) / got.length); this.got[this.guide] = avg; this.score[this.guide] += avg; }
     this.phase = 'reveal'; this.timer(15);
   }
+  presence() {
+    if (this.phase === 'clue' && !this.on(this.guide)) this.timer(5);
+    else if (this.phase === 'guess' && Object.keys(this.g).length && this.allDone(this.order.filter(p => p !== this.guide), this.g)) this.reveal();
+  }
   act(pid, a) {
     if (a.t === 'clue' && this.phase === 'clue' && pid === this.guide) {
       const s = clean(a.val, 50); if (s) { this.clue = s; this.phase = 'guess'; this.timer(60); }
@@ -37,7 +41,7 @@ class Scale extends Game {
 const zones = x => x === null ? '' : [[27, 1], [18, 2], [10, 3], [4, 4]].map(([w, p]) => { const a = Math.max(0, x - w), b = Math.min(100, x + w); return `<i class="z z${p}" style="left:${a}%;width:${b - a}%"></i>`; }).join('');
 const band = (v, pins = '') => `<div class="scale"><div class="band">${zones(v.target)}${pins}</div><div class="ends"><span>${esc(L(v.sc[0]))}</span><span>${esc(L(v.sc[1]))}</span></div></div>`;
 export default {
-  id: 'scale', min: 2, max: 16, icon: '◐', kind: 'party', Cls: Scale,
+  id: 'scale', min: 2, max: 16, icon: '◐', kind: 'party', scores: true, Cls: Scale,
   tv: (v, c) => `<p class="kicker">${t('round', { n: v.n, m: v.m })}</p>
     ${v.clue ? `<p class="lead">${t('s_clue_by', { name: c.name(v.guide) })}</p><h1 class="ask">${esc(v.clue)}</h1>` : `<h1 class="ask small">${v.phase === 'reveal' ? t('s_none') : t('s_clue_other', { name: c.name(v.guide) })}</h1>`}
     ${band(v, Object.entries(v.g).map(([p, x], i) => `<span class="pin ${i % 2 ? 'low' : ''}" style="left:${x}%">${c.plate(p)}<b>+${v.got[p]}</b></span>`).join(''))}

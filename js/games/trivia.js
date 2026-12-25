@@ -17,10 +17,14 @@ class Trivia extends Game {
     if (this.order.every(p => this.locked.includes(p) || !this.on(p))) return this.reveal();
     this.phase = 'open'; this.timer(15);
   }
+  presence() {
+    if (this.phase === 'answer' && !this.on(this.who)) { this.who = null; this.phase = 'open'; this.timer(15); }
+    if (this.phase === 'open' && this.order.every(p => this.locked.includes(p) || !this.on(p))) this.reveal();
+  }
   act(pid, a) {
     if (a.t === 'buzz' && this.phase === 'open' && !this.locked.includes(pid)) { this.who = pid; this.phase = 'answer'; this.timer(10); }
     else if (a.t === 'ans' && this.phase === 'answer' && pid === this.who && isInt(a.i)) {
-      if (a.i === this.good) { this.score[pid] += 100; this.reveal(); } else { this.picked = a.i; this.wrong(); }
+      if (a.i === this.good) { this.score[pid] += 100; this.reveal(); } else this.wrong();
     } else if (a.t === 'next' && this.phase === 'reveal') this.next();
   }
   timeout() { this.phase === 'reveal' ? this.next() : this.phase === 'answer' ? this.wrong() : this.reveal(); }
@@ -28,7 +32,7 @@ class Trivia extends Game {
   phone() { return this.tv(); }
 }
 export default {
-  id: 'trivia', min: 1, max: 16, icon: '☝', kind: 'party', Cls: Trivia,
+  id: 'trivia', min: 1, max: 16, icon: '☝', kind: 'party', scores: true, Cls: Trivia,
   tv: (v, c) => `<p class="kicker">${t('round', { n: v.n, m: v.m })}</p>
     <h1 class="ask">${esc(L(v.q))}</h1>
     <ol class="opts">${v.opts.map((o, i) => `<li class="${v.good === i ? 'good' : v.good !== null ? 'dim' : ''}"><b>${'ABCD'[i]}</b>${esc(L(o))}</li>`).join('')}</ol>

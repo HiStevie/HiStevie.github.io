@@ -15,6 +15,7 @@ class Eights extends Game {
   }
   get who() { return this.order[this.i]; }
   clock() { this.timer(this.on(this.who) ? 45 : 5); }
+  presence() { if (this.phase === 'play' && this.on(this.who) !== (this.total > 5)) this.clock(); }
   step(n = 1) { const k = this.order.length; this.i = (((this.i + this.dir * n) % k) + k) % k; }
   ok(c) { return rank(c) === R8 || suit(c) === this.suit || rank(c) === rank(this.disc.at(-1)); }
   take(p, n) {
@@ -72,6 +73,13 @@ class Eights extends Game {
 const S = s => `<span class="suit s${s}">${SUITS[s]}&#xFE0E;</span>`;
 export default {
   id: 'eights', min: 2, max: 10, icon: '8', kind: 'cards', Cls: Eights,
+  bot: (G, pid) => {
+    if (G.phase !== 'play' || G.who !== pid) return null;
+    const h = G.hands[pid], n = s => h.filter(c => suit(c) === s && rank(c) !== R8).length;
+    if (G.pending) return { t: 'suit', s: [0, 1, 2, 3].sort((a, b) => n(b) - n(a))[0] };
+    const c = h.find(x => G.ok(x) && rank(x) !== R8) ?? h.find(x => G.ok(x));
+    return c !== undefined ? { t: 'play', c } : { t: G.drew ? 'pass' : 'draw' };
+  },
   tv: (v, c) => `<p class="kicker">${t('round', { n: v.n, m: v.m })}</p><div class="felt"><div class="piles">${cardHTML(null, 'xl')}${cardHTML(v.top, 'xl')}<div class="now"><small>${t('e_now')}</small>${S(v.suit)}<span class="dir" aria-hidden="true">${v.dir > 0 ? '→' : '←'}</span></div></div></div>
     <p class="status">${v.phase === 'reveal' ? t('e_out', { name: c.name(v.win), n: v.gain }) : t('turn_of', { name: c.name(v.who) })}</p>
     <div class="seats">${v.order.map(p => `<div class="seat ${p === v.who && v.phase === 'play' ? 'on' : ''}">${c.plate(p)}<strong>${c.nameE(p)}</strong><span>${t('e_cards', { n: v.count[p] })}</span></div>`).join('')}</div>`,

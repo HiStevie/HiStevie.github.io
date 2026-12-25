@@ -67,6 +67,25 @@ export const T = {
   chips: ['{n} fichas', '{n} chips', '{n} marker'],
   pts: ['{n} puntos', '{n} points', '{n} poäng'],
 
+  color: ['Tu color', 'Your colour', 'Din färg'],
+  share: ['Invitar a alguien', 'Invite someone', 'Bjud in någon'], copied: ['Enlace copiado', 'Link copied', 'Länken är kopierad'],
+  help: ['¿Cómo se juega?', 'How do you play?', 'Hur spelar man?'],
+  vote_next: ['Vota por el próximo juego', 'Vote for the next game', 'Rösta på nästa spel'], votes: ['Votos', 'Votes', 'Röster'],
+  wait_next: ['sigue cuando quiera', 'continues when ready', 'går vidare när det passar'],
+  bot_add: ['Sumar un bot', 'Add a bot', 'Lägg till bot'], bot_remove: ['Quitar un bot', 'Remove a bot', 'Ta bort bot'],
+  bot_hint: ['Los bots juegan a las cartas y a Cuatro en Línea.', 'Bots play the card games and Four in a Line.', 'Botar spelar kortspelen och Fyra i rad.'],
+  sound_on: ['Sonido: sí', 'Sound: on', 'Ljud: på'], sound_off: ['Sonido: no', 'Sound: off', 'Ljud: av'],
+
+  g_who: ['¿Quién de Aquí?', 'Who Here?', 'Vem av Oss?'],
+  d_who: ['Voten por la persona que mejor encaja. Si votas como la mayoría, sumas 100.', 'Vote for the person who fits best. Vote with the majority to score 100.', 'Rösta på den som passar bäst. Röstar du som de flesta får du 100 poäng.'],
+  who_vote: ['Vota por alguien', 'Vote for someone', 'Rösta på någon'],
+  who_none: ['No hubo mayoría', 'No majority', 'Ingen majoritet'],
+
+  g_four: ['Cuatro en Línea', 'Four in a Line', 'Fyra i Rad'],
+  d_four: ['Por turnos dejen caer fichas. Gana quien ponga cuatro seguidas. Al mejor de tres.', 'Take turns dropping discs. Four in a line wins the round. Three rounds.', 'Turas om att släppa brickor. Fyra i rad vinner ronden. Tre ronder.'],
+  f_draw: ['Tablero lleno, empate', 'Board full, a draw', 'Fullt bräde, oavgjort'],
+  f_wins: ['¡{name} hizo cuatro!', '{name} got four!', '{name} fick fyra!'],
+
   g_trivia: ['Dedo Rápido', 'Quick Finger', 'Snabbfinger'],
   d_trivia: ['Toca el botón antes que nadie y contesta. Acertar suma 100, fallar resta 50.', 'Hit the button first, then answer. Right gives 100, wrong costs 50.', 'Tryck först och svara sedan. Rätt ger 100, fel kostar 50.'],
   buzz: ['¡Yo!', 'Me!', 'Jag!'],
@@ -80,7 +99,7 @@ export const T = {
   d_quips: ['Todos completan la misma frase. Luego votan por la más divertida.', 'Everyone finishes the same sentence. Then you vote for the funniest.', 'Alla avslutar samma mening. Sedan röstar ni på den roligaste.'],
   q_write: ['Escribe algo divertido', 'Write something funny', 'Skriv något roligt'],
   q_vote: ['Vota por la mejor', 'Vote for the best', 'Rösta på den bästa'],
-  q_votes: ['{n} votos', '{n} votes', '{n} röster'],
+  q_votes: ['Votos: {n}', 'Votes: {n}', 'Röster: {n}'],
   q_none: ['Faltaron respuestas esta vez', 'Not enough answers this time', 'För få svar den här gången'],
 
   g_scale: ['Al Punto', 'Just Right', 'Lagom'],

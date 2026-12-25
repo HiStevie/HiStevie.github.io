@@ -36,3 +36,7 @@ html{font-size:min(1.25vw,2.22vh)}body{height:100vh;overflow:hidden}#app{height:
 .scale .ends{margin-top:1.7rem}
 .stage:has(.nmany){gap:.7rem;padding:0 2.5rem .7rem}.stage:has(.nmany) .ask{font-size:2.2rem}.nmany{gap:.6rem}.nmany li{font-size:1.15rem;padding:.45rem .8rem}
 .nmany li small{line-height:1.1}
+
+.votes{align-self:center;background:var(--milk);padding:.2rem 1rem;border-radius:2rem;font-weight:700;font-size:1.2rem}
+.tallies{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem}.tallies li{display:flex;align-items:center;gap:.8rem;background:var(--deep);border-radius:3rem;padding:.6rem 1.5rem .6rem 1rem;font-size:1.6rem}.tallies .top{background:#4d6b1f}
+.g-four{gap:.8rem}.g-four .board4{width:min(36rem,100%);gap:.6rem;padding:.8rem}.duel{gap:2rem}.duelist{display:flex;align-items:center;gap:.7rem;font-size:1.5rem;background:var(--deep);border-radius:3rem;padding:.4rem 1.4rem .4rem .8rem;border:.25rem solid transparent}.duelist b{font-size:2rem}.duelist.d1 b{color:var(--mango)}.duelist.d2 b{color:var(--agave)}.duelist.on{border-color:var(--lime)}

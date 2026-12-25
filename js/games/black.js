@@ -22,6 +22,10 @@ class Black extends Game {
     this.check();
   }
   check() { if (this.live().every(p => this.s[p].done || !this.on(p))) this.settle(); }
+  presence() {
+    if (this.phase === 'bet' && this.order.some(p => this.s[p].bet) && this.order.every(p => this.s[p].ready || !this.on(p))) this.deal();
+    else if (this.phase === 'play') this.check();
+  }
   settle() {
     if (this.live().some(p => total(this.s[p].hand) <= 21 && !natural(this.s[p].hand))) while (total(this.dealer) < 17) this.dealer.push(this.shoe.pop());
     const d = total(this.dealer), dn = natural(this.dealer);
@@ -58,6 +62,12 @@ const sum = h => h.length && !h.includes(null) ? `<b class="sum">${total(h)}</b>
 const res = x => x.res === null ? '' : x.res > 0 ? t('b_win', { n: x.res }) : x.res < 0 ? (total(x.hand) > 21 ? t('b_bust') + '. ' : '') + t('b_lose', { n: -x.res }) : t('b_push');
 export default {
   id: 'black', min: 1, max: 8, icon: '21', kind: 'cards', Cls: Black,
+  bot: (G, pid) => {
+    const x = G.s[pid];
+    if (G.phase === 'bet' && !x.ready) return x.bet ? { t: 'ready' } : { t: 'add', n: G.score[pid] >= 50 ? 50 : 10 };
+    if (G.phase === 'play' && x.hand.length && !x.done) return { t: total(x.hand) < 17 ? 'hit' : 'stand' };
+    return null;
+  },
   tv: (v, c) => `<p class="kicker">${t('round', { n: v.n, m: v.m })}</p><div class="felt"><small>${t('b_dealer')}</small><div class="cards">${v.dealer.length ? v.dealer.map(x => cardHTML(x, 'lg')).join('') : cardHTML(null, 'lg') + cardHTML(null, 'lg')}${sum(v.dealer)}</div></div>
     <div class="seats">${v.order.map(p => { const x = v.s[p]; return `<div class="seat ${v.phase === 'play' && x.hand.length && !x.done ? 'on' : ''} ${x.res > 0 ? 'won' : ''}">${c.plate(p)}<strong>${c.nameE(p)}</strong><div class="cards">${x.hand.map(k => cardHTML(k)).join('')}${sum(x.hand)}</div><span>${x.res !== null ? res(x) : x.bet ? t('b_your_bet', { n: x.bet }) : ''}</span><small>${t('chips', { n: v.chips[p] })}</small></div>`; }).join('')}</div>
     ${v.phase === 'bet' ? `<p class="status">${t('b_bet')}</p>` : ''}`,

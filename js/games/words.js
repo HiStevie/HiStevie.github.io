@@ -13,7 +13,10 @@ class Words extends Game {
   }
   left(tm) { return this.key.filter((k, i) => k === tm && !this.open[i]).length; }
   guide(tm = this.turn) { return this.teams[tm][0]; }
-  startClue() { this.clue = null; this.pick = null; this.err = null; this.phase = 'clue'; this.timer(this.on(this.guide()) ? 120 : 6); }
+  // Första anslutna spelaren i laget ger ledtrådarna.
+  seatGuide() { const tm = this.teams[this.turn], i = tm.findIndex(p => this.on(p)); if (i > 0) tm.unshift(...tm.splice(i, 1)); }
+  presence() { if (this.phase === 'clue' && !this.on(this.guide()) && this.teams[this.turn].some(p => this.on(p))) this.startClue(); }
+  startClue() { this.seatGuide(); this.clue = null; this.pick = null; this.err = null; this.phase = 'clue'; this.timer(this.on(this.guide()) ? 120 : 6); }
   swap() { this.turn = 1 - this.turn; this.startClue(); }
   end(tm, chili = false) { this.win = tm; this.chili = chili; for (const p of this.teams[tm]) this.score[p] = 1; this.phase = 'reveal'; this.timer(30); }
   act(pid, a) {

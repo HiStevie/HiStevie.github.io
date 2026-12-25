@@ -7,7 +7,8 @@ Partyspel för tv och mobil. Användaren skriver svenska. Spelet finns på latin
 Användaren ville ha ett eget spel i stil med partyroom.tv på sin GitHub, med alla spel och funktioner därifrån.
 Egna namn, frågor och utseende används; kopiera inte namn, texter eller grafik från andra spel.
 Valt för första versionen: partyspel och kortspel, tv + mobiler, nytt publikt repo, svenska som tredje språk.
-Inte byggt: brädspel (fyra i rad, fastigheter, hexagon-ö, tågrutter), röstchatt, botar.
+Byggt senare: fyra i rad, botar (kortspel och fyra i rad), omröstning, ljud.
+Inte byggt: övriga brädspel (fastigheter, hexagon-ö, tågrutter), röstchatt, tittarskärm för andra hem.
 
 ## Uppbyggnad
 Statisk sajt utan byggsteg, för GitHub Pages. Använd relativa sökvägar.
@@ -20,6 +21,7 @@ Statisk sajt utan byggsteg, för GitHub Pages. Använd relativa sökvägar.
 ## Regler
 - Data från mobiler är opålitlig: kontrollera den i `act` och använd `esc()` för all text från spelare.
 - `phone(pid)` får aldrig innehålla andras dolda kort eller svar.
+- Endast ledaren (`cap`) får skicka `next`. Varje spel har `presence()` så att ingen väntar på frånkopplade.
 - Nya texter måste finnas på alla tre språken.
 
 ## Tester
