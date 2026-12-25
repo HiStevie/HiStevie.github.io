@@ -3,6 +3,7 @@ import { esc, clean, lastIndex } from './util.js';
 import { t, initLang, setLang, getLang, LANGS, LANG_NAMES, initSecond, setSecond, getSecond } from './i18n.js';
 import { rules } from './rules.js';
 import { reviewTV } from './review.js';
+import { music } from './music.js';
 import { byId } from './games/index.js';
 import { host, newCode, keepAwake } from './net.js';
 import { ctx, plate, langs, ranking } from './ui.js';
@@ -54,14 +55,21 @@ function sync() {
   }
   if (game?.over) finish();
   save(); chime();
-  const list = pub(), base = { t: 's', screen, code, players: list, cap: cap(), gid: mod?.id, tvl: getLang(), tvl2: getSecond() || '', result, showReview, votes: tally() };
+  const list = pub(), base = { t: 's', screen, code, players: list, cap: cap(), gid: mod?.id, tvl: getLang(), tvl2: getSecond() || '', music: ctxAudio ? !!stopMusic : null, result, showReview, votes: tally() };
   for (const p of players) if (p.conn?.open) {
     try { p.conn.send({ ...base, me: p.pid, voted: votes.get(p.pid) ?? null, v: game && game.has(p.pid) ? JSON.parse(JSON.stringify(game.phone(p.pid))) : null }); } catch (e) { console.error(e); oops(e); }
   }
   render(list);
 }
 // Ljud: korta toner när något händer. Slås på med knappen i lobbyn (webbläsaren kräver ett klick).
-let audio = null;
+let audio = null, ctxAudio = null, stopMusic = null;
+// Webbläsaren tillåter bara ljud efter ett klick, så både ljud och musik startas med en knapp.
+const audioCtx = () => { ctxAudio ||= new (window.AudioContext || window.webkitAudioContext)(); ctxAudio.resume?.(); return ctxAudio; };
+function toggleMusic() {
+  if (stopMusic) { stopMusic(); stopMusic = null; }
+  else stopMusic = music(audioCtx(), () => screen === 'game' ? 'game' : 'lobby');
+  last = ''; sync();
+}
 function tone(...notes) {
   if (!audio) return;
   notes.forEach((f, i) => { const o = audio.createOscillator(), g = audio.createGain(), at = audio.currentTime + i * .11; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.18, at); g.gain.exponentialRampToValueAtTime(.001, at + .22); o.connect(g).connect(audio.destination); o.start(at); o.stop(at + .23); });
@@ -106,6 +114,7 @@ function onConn(conn) {
     else if (m.t === 'end' && screen === 'game') { game.abort?.(); finish(); sync(); }
     else if (m.t === 'peek' && screen !== 'game') { peek = byId(String(m.id))?.id ?? null; sync(); }
     else if (m.t === 'review' && screen === 'results') { showReview = !showReview; last = ''; sync(); }
+    else if (m.t === 'music' && ctxAudio) toggleMusic();
     else if (m.t === 'tvlang2') { setSecond(m.l); last = ''; sync(); }
     else if (m.t === 'tvlang' && LANGS.includes(m.l)) { setLang(m.l); last = ''; sync(); }
   });
@@ -120,7 +129,7 @@ function render(list = pub()) {
   if (screen === 'lobby') {
     const u = joinURL(), q = qrcode(0, 'M'); q.addData(u.href); q.make();
     h = `<section class="lobby"><div class="brand">${peek ? `<h2 class="peek">${t('g_' + peek)}</h2>${rules(peek)}` : `<h1 class="logo">Sobremesa</h1><p>${t('tagline')}</p>`}
-      <div class="langwrap">${langs()}<button type="button" class="ghost" data-full>${t('full')}</button><button type="button" class="ghost" data-sound aria-pressed="${!!audio}">${t(audio ? 'sound_on' : 'sound_off')}</button></div><div class="langwrap second"><span>${t('tv_lang2')}</span>${second()}</div></div>
+      <div class="langwrap">${langs()}<button type="button" class="ghost" data-full>${t('full')}</button><button type="button" class="ghost" data-sound aria-pressed="${!!audio}">${t(audio ? 'sound_on' : 'sound_off')}</button><button type="button" class="ghost" data-music aria-pressed="${!!stopMusic}">${t(stopMusic ? 'music_on' : 'music_off')}</button></div><div class="langwrap second"><span>${t('tv_lang2')}</span>${second()}</div></div>
       <div class="join"><div class="qr" role="img" aria-label="QR">${q.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}</div>
       <div><p class="scan">${t('scan')}</p><p class="url">${t('or_go', { url: u.host + u.pathname })}</p><p class="kicker">${t('code')}</p><p class="code">${code}</p></div></div></section>
       <section class="tablecloth"><div class="row places">${list.length ? list.map(p => `<button type="button" class="place" data-kick="${p.pid}" aria-label="${t('remove', { name: p.name })}">${plate(p)}<strong>${esc(p.name)}</strong></button>`).join('') : `<p class="empty">${t('empty_table')}</p>`}</div>
@@ -145,7 +154,8 @@ document.addEventListener('click', e => {
   else if (b.dataset.lang2 !== undefined) { setSecond(b.dataset.lang2); last = ''; sync(); }
   else if ('review' in b.dataset) { showReview = !showReview; last = ''; sync(); }
   else if (b.dataset.kick) kick(b.dataset.kick);
-  else if ('sound' in b.dataset) { if (audio) { audio.close(); audio = null; } else { audio = new AudioContext(); tone(587, 880); } render(); }
+  else if ('sound' in b.dataset) { if (audio) audio = null; else { audio = audioCtx(); tone(587, 880); } render(); }
+  else if ('music' in b.dataset) toggleMusic();
   else if ('full' in b.dataset) document.documentElement.requestFullscreen?.().catch(() => {});
 });
 setInterval(() => {

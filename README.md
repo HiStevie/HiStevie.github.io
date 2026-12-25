@@ -29,7 +29,7 @@ Marker i kortspelen är bara på låtsas.
 Den som gick med först kan lägga till botar, som spelar alla spel. Alla andra kan rösta på nästa spel.
 Tv:n kan visa frågor och ord på två språk samtidigt (välj andra språket i lobbyn eller på ledarens mobil).
 Efter en frågesport visar mobilerna rätt och fel svar, och ledaren kan visa dem på tv:n.
-Ljudet slås på med knappen i tv:ns lobby.
+Ljudet och musiken slås på med var sin knapp i tv:ns lobby; därefter kan ledaren även styra musiken från mobilen.
 
 ## Lägg upp på GitHub Pages
 

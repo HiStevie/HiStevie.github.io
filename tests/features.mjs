@@ -48,4 +48,7 @@ for (const id of ['trivia', 'all', 'truth', 'near']) {
   assert(G.over, id); assert.equal(G.log.length, G.qs.length, id);
   assert(G.log.every(x => x.q && x.a != null && x.r.every(r => typeof r.ok === 'boolean')), id);
 }
+// Musiken: alla noter är rimliga i båda stilarna.
+const { notes } = await import('../js/music.js');
+for (const style of ['lobby', 'game']) for (let s = 0; s < 128; s++) for (const x of notes(style, s)) assert(x.n > 30 && x.n < 100 && x.len > 0 && x.v > 0, style + ' ' + s);
 console.log('features ok');
