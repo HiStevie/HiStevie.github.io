@@ -10,6 +10,15 @@ const oops = e => {
   d.textContent = `${e?.message || e} · ${(navigator.userAgent.match(/(Chrome|Firefox|Version)\/[\d.]+/) || [''])[0]}`;
 };
 addEventListener('error', e => oops(e.error || e.message));
+addEventListener('unhandledrejection', e => oops(e.reason));
+// Felsökning på tv:n: öppna tv.html?debug så syns webbläsaren och de senaste meddelandena.
+const debug = new URLSearchParams(location.search).has('debug'), trail = [];
+function note(text) {
+  if (!debug) return;
+  trail.push(text); if (trail.length > 6) trail.shift();
+  const d = document.getElementById('debug') || document.body.appendChild(Object.assign(document.createElement('pre'), { id: 'debug' }));
+  d.textContent = `${navigator.userAgent}\n${trail.join('\n')}`;
+}
 const $ = s => document.querySelector(s), MAX = 16;
 const store = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} } };
 let code = store.get('sm-code') || newCode(), up = false, screen = 'lobby', game = null, mod = null, result = null, nextPid = 1, last = '', seen = '', cue = '';
@@ -27,8 +36,8 @@ const joinURL = () => { const u = new URL('./', location.href); u.search = ''; c
 
 function start(id) {
   const m = byId(id), ps = on().filter(p => m?.bot || !p.bot);
-  if (!m || ps.length < m.min || ps.length > m.max) return;
-  mod = m; result = null; votes.clear(); seen = ''; game = new m.Cls(ps); screen = 'game'; sync();
+  if (!m || ps.length < m.min || ps.length > m.max) return note(`start ${id} nekad: ${ps.length} spelare`);
+  mod = m; result = null; votes.clear(); seen = ''; game = new m.Cls(ps); screen = 'game'; sync(); note(`start ${id} klar, skärm: ${document.body.dataset.screen}`);
 }
 function finish() { result = { id: mod.id, score: game.score, team: game.winners?.() ?? null }; game = null; screen = 'results'; }
 function lobby() { game = null; result = null; screen = 'lobby'; for (let i = players.length; i--;) if (!players[i].on) players.splice(i, 1); sync(); }
@@ -75,10 +84,11 @@ function onConn(conn) {
         if (players.length >= MAX) { const i = game ? -1 : lastIndex(players, p => p.bot); if (i < 0) { conn.send({ t: 'no', why: 'err_full' }); return; } players.splice(i, 1); }
         me = { token, pid: 'p' + nextPid++, color: freeColor(m.color) }; players.push(me);
       } else if (me.conn !== conn) { const old = me.conn; me.conn = null; old?.close(); }
-      Object.assign(me, { conn, name, on: true, seen: Date.now() }); sync(); return;
+      Object.assign(me, { conn, name, on: true, seen: Date.now() }); note(`join ${name}`); sync(); return;
     }
-    if (!me || me.conn !== conn) return;
+    if (!me || me.conn !== conn) return note(`${m.t} från okänd anslutning`);
     const boss = me.pid === cap();
+    note(`${m.t} ${m.id || m.a?.t || ''} från ${me.name}${boss ? ' (ledare)' : ''}`);
     if (m.t === 'act') { if (game && game.has(me.pid) && m.a && typeof m.a === 'object' && (m.a.t !== 'next' || boss)) act(() => game.act(me.pid, m.a)); }
     else if (m.t === 'vote') { if (screen !== 'game' && byId(String(m.id))) { votes.get(me.pid) === m.id ? votes.delete(me.pid) : votes.set(me.pid, String(m.id)); sync(); } }
     else if (m.t === 'bye') { const p = me; me = null; drop(p, !game?.has(p.pid)); }
@@ -135,6 +145,7 @@ setInterval(() => {
   if (!game || !mod.bot || !humans().some(p => p.on)) return;
   for (const p of players) if (p.bot && game.has(p.pid)) { const a = mod.bot(game, p.pid); if (a) return act(() => game.act(p.pid, a)); }
 }, 1100);
+note('startad');
 host(() => code, {
   onOpen: () => { up = true; store.set('sm-code', code); render(); },
   onTaken: n => { up = false; if (n > 4) code = newCode(); render(); },
