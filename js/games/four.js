@@ -33,7 +33,7 @@ class Four extends Game {
     this.b[at] = this.i + 1;
     const run = line(this.b, at);
     if (run) { this.run = run; this.win = pid; this.score[pid] += 1; }
-    if (run || this.b.every(Boolean)) { this.phase = 'reveal'; this.timer(12); return; }
+    if (run || this.b.every(Boolean)) { this.phase = 'reveal'; this.timer(6); return; }
     this.i = 1 - this.i; this.clock();
   }
   timeout() {

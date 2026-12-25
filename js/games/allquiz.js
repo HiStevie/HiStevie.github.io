@@ -16,7 +16,7 @@ class AllQuiz extends Game {
       this.score[p] += this.got[p];
     }
     this.log.push({ q: this.q, a: this.opts[this.good], r: Object.entries(this.ans).map(([pid, x]) => ({ pid, a: this.opts[x.i], ok: x.i === this.good })) });
-    this.phase = 'reveal'; this.timer(9);
+    this.phase = 'reveal'; this.timer(6);
   }
   presence() { if (this.phase === 'ask' && Object.keys(this.ans).length && this.allDone(this.order, this.ans)) this.reveal(); }
   act(pid, a) {

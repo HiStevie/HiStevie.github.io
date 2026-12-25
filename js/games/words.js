@@ -20,7 +20,7 @@ class Words extends Game {
   presence() { if (this.phase === 'clue' && !this.on(this.guide()) && this.teams[this.turn].some(p => this.on(p))) this.startClue(); }
   startClue() { this.seatGuide(); this.clue = null; this.pick = null; this.err = null; this.phase = 'clue'; this.timer(this.on(this.guide()) ? 120 : 6); }
   swap() { this.turn = 1 - this.turn; this.startClue(); }
-  end(tm, chili = false) { this.win = tm; this.chili = chili; for (const p of this.teams[tm]) this.score[p] = 1; this.phase = 'reveal'; this.timer(30); }
+  end(tm, chili = false) { this.win = tm; this.chili = chili; for (const p of this.teams[tm]) this.score[p] = 1; this.phase = 'reveal'; this.timer(8); }
   act(pid, a) {
     if (a.t === 'next' && this.phase === 'reveal') return this.finish();
     if (!this.teams[this.turn].includes(pid)) return;

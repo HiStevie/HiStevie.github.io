@@ -16,7 +16,7 @@ class Near extends Game {
       this.got[p] = (POINTS[place] ?? 0) + (diff(p) === 0 ? 50 : 0); this.score[p] += this.got[p];
     }
     this.log.push({ q: this.q, a: String(this.a), r: all.map(pid => ({ pid, a: String(this.g[pid]), ok: this.got[pid] > 0 })) });
-    this.phase = 'reveal'; this.timer(12);
+    this.phase = 'reveal'; this.timer(7);
   }
   presence() { if (this.phase === 'ask' && Object.keys(this.g).length && this.allDone(this.order, this.g)) this.reveal(); }
   act(pid, a) {

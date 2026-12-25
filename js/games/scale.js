@@ -19,7 +19,7 @@ class Scale extends Game {
     const got = Object.entries(this.g).map(([p, v]) => [p, points(Math.abs(v - this.target))]);
     for (const [p, n] of got) { this.got[p] = n; this.score[p] += n; }
     if (got.length) { const avg = Math.round(got.reduce((s, x) => s + x[1], 0) / got.length); this.got[this.guide] = avg; this.score[this.guide] += avg; }
-    this.phase = 'reveal'; this.timer(15);
+    this.phase = 'reveal'; this.timer(7);
   }
   presence() {
     if (this.phase === 'clue' && !this.on(this.guide)) this.timer(5);

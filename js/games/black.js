@@ -34,7 +34,7 @@ class Black extends Game {
       x.res = n > 21 ? -x.bet : nat && !dn ? Math.floor(x.bet * 1.5) : dn && !nat ? -x.bet : d > 21 || n > d ? x.bet : n < d ? -x.bet : 0;
       this.score[p] += x.res;
     }
-    this.phase = 'reveal'; this.timer(18);
+    this.phase = 'reveal'; this.timer(8);
   }
   act(pid, a) {
     const x = this.s[pid];

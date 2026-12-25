@@ -77,7 +77,7 @@ class Poker extends Game {
       for (const q of w) { const n = each + (odd-- > 0 ? 1 : 0); this.score[q] += n; if (pot.who.length > 1 || !show || ps.filter(x => !x.folded).length === 1) won[q] = (won[q] || 0) + n; }
     }
     this.result = { show, won, kind: Object.fromEntries(Object.entries(val).map(([q, v]) => [q, v[0]])) };
-    this.phase = 'reveal'; this.timer(20);
+    this.phase = 'reveal'; this.timer(8);
   }
   // Avslutas spelet mitt i en hand får alla tillbaka sina insatser.
   abort() { if (this.phase === 'play') for (const q of this.order) this.score[q] += this.p[q].total; }

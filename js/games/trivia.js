@@ -2,6 +2,8 @@ import { Game, draw, shuffle, esc, btn, isInt } from '../util.js';
 import { L, t, both } from '../i18n.js';
 import { TRIVIA } from '../content.js';
 const ROUNDS = 10;
+// Frågan döljs medan någon svarar, så att man inte kan buzza först och läsa sedan.
+const HIDDEN = ['Pregunta oculta: responde de memoria', 'Question hidden: answer from memory', 'Frågan är dold: svara ur minnet'];
 class Trivia extends Game {
   constructor(p) { super(p); this.qs = draw('trivia', TRIVIA, ROUNDS); this.n = -1; this.log = []; this.next(); }
   next() {
@@ -10,7 +12,7 @@ class Trivia extends Game {
     this.q = q; this.opts = ord.map(i => a[i]); this.good = ord.indexOf(0);
     this.locked = []; this.said = []; this.who = null; this.phase = 'open'; this.timer(25);
   }
-  reveal() { this.log.push({ q: this.q, a: this.opts[this.good], r: this.said }); this.phase = 'reveal'; this.timer(7); }
+  reveal() { this.log.push({ q: this.q, a: this.opts[this.good], r: this.said }); this.phase = 'reveal'; this.timer(5); }
   wrong() {
     this.score[this.who] -= 50; this.locked.push(this.who);
     this.who = null;
@@ -41,14 +43,14 @@ export default {
     return null;
   },
   tv: (v, c) => `<p class="kicker">${t('round', { n: v.n, m: v.m })}</p>
-    <h1 class="ask">${both(v.q)}</h1>
+    <h1 class="ask">${both(v.phase === 'answer' ? HIDDEN : v.q)}</h1>
     <ol class="opts">${v.opts.map((o, i) => `<li class="${v.good === i ? 'good' : v.good !== null ? 'dim' : ''}"><b>${'ABCD'[i]}</b><span>${both(o)}</span></li>`).join('')}</ol>
     <p class="status">${v.phase === 'open' ? t('buzz_open') : v.phase === 'answer' ? t('answers', { name: c.name(v.who) }) : v.who ? t('right', { name: c.name(v.who) }) : t('nobody')}</p>`,
   phone: (v, c) => {
     if (v.phase === 'open') return v.locked.includes(c.me) ? `<p class="big">${t('buzz_out')}</p>`
       : `<p class="ask-s">${esc(L(v.q))}</p>${btn(t('buzz'), { t: 'buzz' }, { cls: 'buzzer' })}`;
     if (v.phase === 'answer') return v.who === c.me
-      ? `<p class="ask-s">${esc(L(v.q))}</p><div class="stack">${v.opts.map((o, i) => btn(`<b>${'ABCD'[i]}</b> ${esc(L(o))}`, { t: 'ans', i }, { cls: 'wide left' })).join('')}</div>`
+      ? `<p class="hint">${esc(L(HIDDEN))}</p><div class="stack">${v.opts.map((o, i) => btn(`<b>${'ABCD'[i]}</b> ${esc(L(o))}`, { t: 'ans', i }, { cls: 'wide left' })).join('')}</div>`
       : `<p class="big">${t('answers', { name: c.name(v.who) })}</p>`;
     return `<p class="big">${v.who ? t('right', { name: c.name(v.who) }) : t('nobody')}</p><p class="ask-s">${esc(L(v.opts[v.good]))}</p>${btn(t('next'), { t: 'next' })}`;
   },

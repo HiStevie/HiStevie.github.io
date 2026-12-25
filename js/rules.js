@@ -5,6 +5,7 @@ export const RULES = {
 trivia: [
   ["Aparece una pregunta. Toca ¡Yo! antes que los demás.","A question appears. Tap Me! before the others.","En fråga visas. Tryck Jag! före de andra."],
   ["Quien toca primero tiene 10 segundos para elegir la respuesta.","The first to tap has 10 seconds to pick the answer.","Den som trycker först har 10 sekunder på sig att välja svar."],
+  ["Mientras alguien responde, la pregunta se esconde.","While someone is answering, the question is hidden.","Medan någon svarar är frågan dold."],
   ["Acertar suma 100 puntos. Fallar resta 50 y los demás pueden intentarlo.","Right gives 100 points. Wrong costs 50 and the others may try.","Rätt ger 100 poäng. Fel kostar 50 och de andra får försöka."],
   ["Son 10 preguntas. Gana quien tenga más puntos.","There are 10 questions. Most points wins.","Det är 10 frågor. Flest poäng vinner."],
 ],

@@ -10,13 +10,13 @@ class Quips extends Game {
   }
   startVote() {
     this.list = shuffle(Object.entries(this.sub).map(([pid, text]) => ({ pid, text, n: 0 })));
-    if (this.list.length < 2) { this.phase = 'reveal'; this.timer(12); return; }
+    if (this.list.length < 2) { this.phase = 'reveal'; this.timer(6); return; }
     this.phase = 'vote'; this.timer(45);
   }
   reveal() {
     for (const i of Object.values(this.votes)) this.list[i].n++;
     for (const a of this.list) this.score[a.pid] += a.n * 100 * (this.n === ROUNDS - 1 ? 2 : 1);
-    this.phase = 'reveal'; this.timer(20);
+    this.phase = 'reveal'; this.timer(9);
   }
   presence() {
     if (this.phase === 'write' && Object.keys(this.sub).length && this.allDone(this.order, this.sub)) this.startVote();

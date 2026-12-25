@@ -30,7 +30,7 @@ class Eights extends Game {
   endTurn(n = 1) { this.pending = null; this.drew = false; this.step(n); this.clock(); }
   won(p) {
     this.gain = this.order.reduce((s, q) => s + this.hands[q].reduce((a, c) => a + worth(c), 0), 0);
-    this.score[p] += this.gain; this.win = p; this.phase = 'reveal'; this.timer(20);
+    this.score[p] += this.gain; this.win = p; this.phase = 'reveal'; this.timer(7);
   }
   act(pid, a) {
     if (a.t === 'next' && this.phase === 'reveal') return this.n >= HANDS ? this.finish() : this.deal();

@@ -65,6 +65,7 @@ function render() {
   const keep = [...app.querySelectorAll('input[id],textarea[id]')].map(e => [e.id, e.value, e.min + e.max, e === document.activeElement]);
   app.innerHTML = last = h;
   // Bara ledaren går vidare, så att ingen hoppar över resultatet för alla andra.
+  if (S && S.cap === S.me) for (const b of app.querySelectorAll('[data-act]')) if (JSON.parse(b.dataset.act).t === 'next') b.insertAdjacentHTML('afterend', `<p class="hint">${t('auto_next')}</p>`);
   if (S && S.cap !== S.me) for (const b of app.querySelectorAll('[data-act]')) if (JSON.parse(b.dataset.act).t === 'next') { const p = document.createElement('p'); p.className = 'hint'; p.textContent = S.players.find(x => x.pid === S.cap)?.name + ' · ' + t('wait_next'); b.replaceWith(p); }
   for (const [id, v, lim, foc] of keep) { const e = document.getElementById(id); if (e && lim === e.min + e.max) { e.value = v; if (foc) e.focus(); show(e); } }
 }

@@ -14,7 +14,7 @@ class Who extends Game {
     const n = this.count(), max = Math.max(0, ...Object.values(n));
     this.top = max > 1 ? Object.keys(n).filter(q => n[q] === max) : [];
     for (const [p, q] of Object.entries(this.votes)) if (this.top.includes(q)) this.score[p] += 100;
-    this.phase = 'reveal'; this.timer(12);
+    this.phase = 'reveal'; this.timer(6);
   }
   presence() { if (this.phase === 'vote' && Object.keys(this.votes).length && this.allDone(this.order, this.votes)) this.reveal(); }
   act(pid, a) {
