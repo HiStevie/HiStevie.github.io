@@ -1,0 +1,11 @@
+{
+  "name": "sobremesa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/sim.mjs",
+    "test:layout": "node tests/layout.mjs",
+    "test:e2e": "node tests/e2e.mjs"
+  },
+  "devDependencies": { "peer": "^1.0.2", "playwright": "^1.66.1" }
+}

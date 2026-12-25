@@ -1,0 +1,44 @@
+import { Game, shuffle, esc, btn, isInt } from '../util.js';
+import { L, t } from '../i18n.js';
+import { TRIVIA } from '../content.js';
+const ROUNDS = 10;
+class Trivia extends Game {
+  constructor(p) { super(p); this.qs = shuffle(TRIVIA).slice(0, ROUNDS); this.n = -1; this.next(); }
+  next() {
+    if (++this.n >= this.qs.length) return this.finish();
+    const [q, ...a] = this.qs[this.n], ord = shuffle([0, 1, 2, 3]);
+    this.q = q; this.opts = ord.map(i => a[i]); this.good = ord.indexOf(0);
+    this.locked = []; this.who = null; this.phase = 'open'; this.timer(25);
+  }
+  reveal() { this.phase = 'reveal'; this.timer(7); }
+  wrong() {
+    this.score[this.who] -= 50; this.locked.push(this.who);
+    this.who = null;
+    if (this.order.every(p => this.locked.includes(p) || !this.on(p))) return this.reveal();
+    this.phase = 'open'; this.timer(15);
+  }
+  act(pid, a) {
+    if (a.t === 'buzz' && this.phase === 'open' && !this.locked.includes(pid)) { this.who = pid; this.phase = 'answer'; this.timer(10); }
+    else if (a.t === 'ans' && this.phase === 'answer' && pid === this.who && isInt(a.i)) {
+      if (a.i === this.good) { this.score[pid] += 100; this.reveal(); } else { this.picked = a.i; this.wrong(); }
+    } else if (a.t === 'next' && this.phase === 'reveal') this.next();
+  }
+  timeout() { this.phase === 'reveal' ? this.next() : this.phase === 'answer' ? this.wrong() : this.reveal(); }
+  tv() { return { phase: this.phase, n: this.n + 1, m: this.qs.length, q: this.q, opts: this.opts, who: this.who, locked: this.locked, good: this.phase === 'reveal' ? this.good : null }; }
+  phone() { return this.tv(); }
+}
+export default {
+  id: 'trivia', min: 1, max: 16, icon: '☝', kind: 'party', Cls: Trivia,
+  tv: (v, c) => `<p class="kicker">${t('round', { n: v.n, m: v.m })}</p>
+    <h1 class="ask">${esc(L(v.q))}</h1>
+    <ol class="opts">${v.opts.map((o, i) => `<li class="${v.good === i ? 'good' : v.good !== null ? 'dim' : ''}"><b>${'ABCD'[i]}</b>${esc(L(o))}</li>`).join('')}</ol>
+    <p class="status">${v.phase === 'open' ? t('buzz_open') : v.phase === 'answer' ? t('answers', { name: c.name(v.who) }) : v.who ? t('right', { name: c.name(v.who) }) : t('nobody')}</p>`,
+  phone: (v, c) => {
+    if (v.phase === 'open') return v.locked.includes(c.me) ? `<p class="big">${t('buzz_out')}</p>`
+      : `<p class="ask-s">${esc(L(v.q))}</p>${btn(t('buzz'), { t: 'buzz' }, { cls: 'buzzer' })}`;
+    if (v.phase === 'answer') return v.who === c.me
+      ? `<p class="ask-s">${esc(L(v.q))}</p><div class="stack">${v.opts.map((o, i) => btn(`<b>${'ABCD'[i]}</b> ${esc(L(o))}`, { t: 'ans', i }, { cls: 'wide left' })).join('')}</div>`
+      : `<p class="big">${t('answers', { name: c.name(v.who) })}</p>`;
+    return `<p class="big">${v.who ? t('right', { name: c.name(v.who) }) : t('nobody')}</p><p class="ask-s">${esc(L(v.opts[v.good]))}</p>${btn(t('next'), { t: 'next' })}`;
+  },
+};
