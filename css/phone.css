@@ -46,3 +46,6 @@ button.cbtn{transform:translateY(-.25rem)}button.cbtn .card{box-shadow:0 0 0 3px
 .item p.lede{padding-bottom:.5rem;font-weight:700}
 .rules{list-style:decimal;text-align:left;padding:0 .9rem .8rem 2.3rem;font-size:.95rem}.rules li{margin-bottom:.35rem}
 footer .rules{color:var(--soft);align-self:stretch}
+
+/* Snabba dubbeltryck ska inte zooma. Nypa för att zooma fungerar fortfarande. */
+*{touch-action:manipulation}
