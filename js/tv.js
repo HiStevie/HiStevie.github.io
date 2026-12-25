@@ -1,6 +1,7 @@
 /* global qrcode */
 import { esc, clean, lastIndex } from './util.js';
 import { t, initLang, setLang, getLang, LANGS, LANG_NAMES, initSecond, setSecond, getSecond } from './i18n.js';
+import { rules } from './rules.js';
 import { byId } from './games/index.js';
 import { host, newCode, keepAwake } from './net.js';
 import { ctx, plate, langs, ranking } from './ui.js';
@@ -23,6 +24,9 @@ const $ = s => document.querySelector(s), MAX = 16;
 const store = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} } };
 let code = store.get('sm-code') || newCode(), up = false, screen = 'lobby', game = null, mod = null, result = null, nextPid = 1, last = '', seen = '', cue = '';
 const players = [], votes = new Map();
+let peek = null; // spelet som ledaren läser om; visas i lobbyn
+const BOT_NAMES = ['Don Chispa', 'Doña Tuerca', 'Capitán Wifi', 'Sir Bip', 'Lady Byte', 'Turbo Nacho', 'Kung Kabel', 'Tant Skruv', 'Señor Taco', 'Agent Gurka', 'El Tostador', 'Blipp Blopp', 'Profe Churro', 'Mega Abuela', 'Dr. Bulle', 'Robo Rulle', 'Miss Mutter', 'Capitán Queso', 'Sergeant Sylt', 'Pixel Pelle', 'La Licuadora', 'Disco Dammsug', 'Baron Batteri', 'Tía Antena', 'Köttbulle 3000', 'Sr. Enchufe'];
+const botName = () => { const free = BOT_NAMES.filter(n => !players.some(p => p.name === n)); return free[Math.floor(Math.random() * free.length)] || 'Bot ' + nextPid; };
 // Platserna sparas så att ledaren och färgerna finns kvar om tv-sidan laddas om.
 try { const s = JSON.parse(store.get('sm-players')); nextPid = s.next; for (const p of s.list) players.push({ ...p, on: !!p.bot, seen: Date.now() }); } catch {}
 const save = () => store.set('sm-players', JSON.stringify({ next: nextPid, list: players.map(({ token, pid, name, color, bot }) => ({ token, pid, name, color, bot })) }));
@@ -37,10 +41,10 @@ const joinURL = () => { const u = new URL('./', location.href); u.search = ''; c
 function start(id) {
   const m = byId(id), ps = on().filter(p => m?.bot || !p.bot);
   if (!m || ps.length < m.min || ps.length > m.max) return note(`start ${id} nekad: ${ps.length} spelare`);
-  mod = m; result = null; votes.clear(); seen = ''; game = new m.Cls(ps); screen = 'game'; sync(); note(`start ${id} klar, skärm: ${document.body.dataset.screen}`);
+  mod = m; result = null; peek = null; votes.clear(); seen = ''; game = new m.Cls(ps); screen = 'game'; sync(); note(`start ${id} klar, skärm: ${document.body.dataset.screen}`);
 }
 function finish() { result = { id: mod.id, score: game.score, team: game.winners?.() ?? null }; game = null; screen = 'results'; }
-function lobby() { game = null; result = null; screen = 'lobby'; for (let i = players.length; i--;) if (!players[i].on) players.splice(i, 1); sync(); }
+function lobby() { peek = null; game = null; result = null; screen = 'lobby'; for (let i = players.length; i--;) if (!players[i].on) players.splice(i, 1); sync(); }
 function sync() {
   if (game && !game.over) {
     const here = players.map(p => +p.on).join('');
@@ -95,9 +99,10 @@ function onConn(conn) {
     else if (!boss) return;
     else if (m.t === 'start' && screen !== 'game') start(String(m.id));
     else if (m.t === 'again' && screen === 'results') start(mod.id);
-    else if (m.t === 'bot' && screen !== 'game') { if (m.add && players.length < MAX) { let n = 1; while (players.some(p => p.name === 'Bot ' + n)) n++; const pid = 'p' + nextPid++; players.push({ token: 'bot-' + pid, pid, name: 'Bot ' + n, color: freeColor(), on: true, bot: true }); } else if (!m.add) { const i = lastIndex(players, p => p.bot); if (i >= 0) players.splice(i, 1); } sync(); }
+    else if (m.t === 'bot' && screen !== 'game') { if (m.add && players.length < MAX) { const name = botName(), pid = 'p' + nextPid++; players.push({ token: 'bot-' + pid, pid, name, color: freeColor(), on: true, bot: true }); } else if (!m.add) { const i = lastIndex(players, p => p.bot); if (i >= 0) players.splice(i, 1); } sync(); }
     else if (m.t === 'lobby' && screen === 'results') lobby();
     else if (m.t === 'end' && screen === 'game') { game.abort?.(); finish(); sync(); }
+    else if (m.t === 'peek' && screen !== 'game') { peek = byId(String(m.id))?.id ?? null; sync(); }
     else if (m.t === 'tvlang2') { setSecond(m.l); last = ''; sync(); }
     else if (m.t === 'tvlang' && LANGS.includes(m.l)) { setLang(m.l); last = ''; sync(); }
   });
@@ -111,7 +116,7 @@ function render(list = pub()) {
   const c = ctx(list); let h;
   if (screen === 'lobby') {
     const u = joinURL(), q = qrcode(0, 'M'); q.addData(u.href); q.make();
-    h = `<section class="lobby"><div class="brand"><h1 class="logo">Sobremesa</h1><p>${t('tagline')}</p>
+    h = `<section class="lobby"><div class="brand">${peek ? `<h2 class="peek">${t('g_' + peek)}</h2>${rules(peek)}` : `<h1 class="logo">Sobremesa</h1><p>${t('tagline')}</p>`}
       <div class="langwrap">${langs()}<button type="button" class="ghost" data-full>${t('full')}</button><button type="button" class="ghost" data-sound aria-pressed="${!!audio}">${t(audio ? 'sound_on' : 'sound_off')}</button></div><div class="langwrap second"><span>${t('tv_lang2')}</span>${second()}</div></div>
       <div class="join"><div class="qr" role="img" aria-label="QR">${q.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}</div>
       <div><p class="scan">${t('scan')}</p><p class="url">${t('or_go', { url: u.host + u.pathname })}</p><p class="kicker">${t('code')}</p><p class="code">${code}</p></div></div></section>
@@ -126,6 +131,7 @@ function render(list = pub()) {
       <ol class="podium">${r.map(x => `<li class="${x.place === 1 ? 'first' : ''}"><b>${x.place}</b>${plate(x.p)}<strong>${esc(x.p.name)}</strong>${result.team ? '' : `<span>${x.s}</span>`}</li>`).join('')}</ol><p class="status">${t('cap_picks', { name: c.name(cap()) })}</p></section>`;
   }
   document.body.dataset.screen = screen;
+  document.body.classList.toggle('peeking', screen === 'lobby' && !!peek);
   document.body.classList.toggle('dual', !!getSecond() && getSecond() !== getLang());
   if (h !== last) { $('#app').innerHTML = last = h; }
 }

@@ -50,3 +50,5 @@ html{font-size:min(1.25vw,2.22vh)}body{height:100vh;overflow:hidden}#app{height:
 .dual .w{font-size:1.6rem;min-height:4rem}.dual .w>span{display:block}.dual .grid{gap:.5rem}.dual .scale .ends{font-size:1.5rem}
 .truth{grid-template-columns:1fr 1fr}
 .answer{font-size:4rem;font-weight:900;color:var(--lime);line-height:1}.dual .answer{font-size:3rem}
+.brand .peek{font-size:3rem;color:var(--mango);margin-bottom:.6rem}.brand .rules{list-style:decimal;padding-left:1.6rem;font-size:1.15rem;max-width:34rem;margin-bottom:.9rem}.brand .rules li{margin-bottom:.2rem}
+.peeking .tablecloth{min-height:0;padding:1.7rem 4.5rem .7rem;gap:.4rem}.peeking .place .plate{--d:3.4rem}.peeking .place strong{font-size:1.05rem}.peeking .tablecloth .status{font-size:1.15rem}.peeking .lobby{padding-top:.8rem;padding-bottom:.8rem}

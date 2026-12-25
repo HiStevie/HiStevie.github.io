@@ -43,3 +43,6 @@ button.cbtn{transform:translateY(-.25rem)}button.cbtn .card{box-shadow:0 0 0 3px
 .heart{font-style:normal;font-weight:800;color:var(--chile);background:var(--milk);border-radius:1rem;padding:0 .4rem;margin-left:.2rem}
 .lost button{text-decoration:underline;margin-left:.4rem}
 .drops{display:grid;grid-template-columns:repeat(7,1fr);gap:.3rem}.drops .btn{min-height:3rem;padding:0}
+.item p.lede{padding-bottom:.5rem;font-weight:700}
+.rules{list-style:decimal;text-align:left;padding:0 .9rem .8rem 2.3rem;font-size:.95rem}.rules li{margin-bottom:.35rem}
+footer .rules{color:var(--soft);align-self:stretch}

@@ -1,5 +1,6 @@
 import { esc, clean } from './util.js';
 import { t, initLang, setLang, LANGS, LANG_NAMES } from './i18n.js';
+import { rules } from './rules.js';
 import { GAMES, byId } from './games/index.js';
 import { Link, keepAwake } from './net.js';
 import { ctx, plate, langs, ranking, COLORS } from './ui.js';
@@ -37,7 +38,13 @@ function render() {
     const me = S.players.find(p => p.pid === S.me), c = ctx(S.players, S.me), boss = S.cap === S.me, here = S.players.filter(p => p.on), bots = S.players.filter(p => p.bot).length;
     const fits = g => { const n = here.filter(p => g.bot || !p.bot).length; return n >= g.min && n <= g.max; };
     const votes = id => S.votes[id] ? `<em class="heart">♥${S.votes[id]}</em>` : '';
-    const poll = () => `<p class="hint">${t('vote_next')}</p><div class="poll">${GAMES.map(g => `<button type="button" data-vote="${g.id}" aria-pressed="${S.voted === g.id}">${t('g_' + g.id)} ${votes(g.id)}</button>`).join('')}</div>`;
+    // Alla ser samma spellista med regler. Ledaren startar, de andra röstar.
+    const menu = () => `<div class="menu">${GAMES.map(g => {
+      const ok = fits(g), op = picked === g.id;
+      const action = !boss ? `<button type="button" class="btn ${S.voted === g.id ? '' : 'ghost'}" data-vote="${g.id}" aria-pressed="${S.voted === g.id}">${t(S.voted === g.id ? 'voted' : 'vote_this')}</button>`
+        : ok ? `<button type="button" class="btn" data-start="${g.id}">${t('start')}</button>` : '';
+      return `<div class="item ${g.kind} ${ok ? '' : 'no'} ${op ? 'open' : ''}"><button type="button" data-pick="${g.id}" aria-expanded="${op}"><span class="ic" aria-hidden="true">${g.icon}&#xFE0E;</span><strong>${t('g_' + g.id)}</strong>${votes(g.id)}<small>${g.min}–${g.max}</small></button>${op ? `<p class="lede">${t('d_' + g.id)}</p>${rules(g.id)}${ok ? '' : `<p class="need">${t('need', { min: g.min, max: g.max })}</p>`}${action}` : ''}</div>`;
+    }).join('')}</div>`;
     let body, foot = '';
     if (S.screen === 'game') {
       body = S.v ? byId(S.gid).phone(S.v, c) : `<p class="big">${t('wait_late')}</p>`;
@@ -45,13 +52,10 @@ function render() {
     } else if (S.screen === 'results') {
       const mine = ranking(S.players, S.result.score).find(x => x.p.pid === S.me);
       body = `<p class="big">${S.result.team ? t('w_team_wins', { name: t(S.result.team) }) : mine ? t('your_place', { n: mine.place }) : t('look_tv')}</p>` +
-        (boss ? `<div class="stack">${fits(byId(S.result.id)) ? `<button type="button" class="btn" data-m="again">${t('again')}</button>` : ''}<button type="button" class="btn ghost" data-m="lobby">${t('other')}</button></div>` : `<p class="hint">${t('wait_pick2', { name: c.name(S.cap) })}</p>` + poll());
-    } else if (boss) body = `<h2>${t('you_pick')}</h2><div class="menu">${GAMES.map(g => {
-      const ok = fits(g), op = picked === g.id;
-      return `<div class="item ${g.kind} ${ok ? '' : 'no'} ${op ? 'open' : ''}"><button type="button" data-pick="${g.id}" aria-expanded="${op}"><span class="ic" aria-hidden="true">${g.icon}&#xFE0E;</span><strong>${t('g_' + g.id)}</strong>${votes(g.id)}<small>${g.min}–${g.max}</small></button>${op ? `<p>${t('d_' + g.id)}</p>${ok ? `<button type="button" class="btn" data-start="${g.id}">${t('start')}</button>` : `<p class="need">${t('need', { min: g.min, max: g.max })}</p>`}` : ''}</div>`;
-    }).join('')}</div><div class="pair"><button type="button" class="btn ghost" data-bot="1">${t('bot_add')}</button><button type="button" class="btn ghost" data-bot="0" ${bots ? '' : 'disabled'}>${t('bot_remove')}</button></div><p class="hint">${t('bot_hint')}</p><p class="hint">${t('tv_lang')}</p>${langs(S.tvl, 'data-tvl')}<p class="hint">${t('tv_lang2')}</p><div class="langs" role="group">${['', ...LANGS].map(l => `<button type="button" data-tvl2="${l}" aria-pressed="${l === S.tvl2}">${l ? LANG_NAMES[l] : t('none')}</button>`).join('')}</div>`;
-    else body = `<p class="big">${t('wait_pick')}</p><p class="hint">${t('wait_pick2', { name: c.name(S.cap) })}</p>${poll()}`;
-    if (S.screen === 'game') foot = `<button type="button" class="quiet" data-help aria-expanded="${help}">${t('help')}</button>${help ? `<p class="hint">${t('d_' + S.gid)}</p>` : ''}` + foot;
+        (boss ? `<div class="stack">${fits(byId(S.result.id)) ? `<button type="button" class="btn" data-m="again">${t('again')}</button>` : ''}<button type="button" class="btn ghost" data-m="lobby">${t('other')}</button></div>` : `<p class="hint">${t('wait_pick2', { name: c.name(S.cap) })}</p>`  + `<p class="hint">${t('vote_next')}</p>` + menu());
+    } else if (boss) body = `<h2>${t('you_pick')}</h2>${menu()}<div class="pair"><button type="button" class="btn ghost" data-bot="1">${t('bot_add')}</button><button type="button" class="btn ghost" data-bot="0" ${bots ? '' : 'disabled'}>${t('bot_remove')}</button></div><p class="hint">${t('bot_hint')}</p><p class="hint">${t('tv_lang')}</p>${langs(S.tvl, 'data-tvl')}<p class="hint">${t('tv_lang2')}</p><div class="langs" role="group">${['', ...LANGS].map(l => `<button type="button" data-tvl2="${l}" aria-pressed="${l === S.tvl2}">${l ? LANG_NAMES[l] : t('none')}</button>`).join('')}</div>`;
+    else body = `<p class="big">${t('wait_pick')}</p><p class="hint">${t('wait_pick2', { name: c.name(S.cap) })}</p><p class="hint">${t('vote_next')}</p>${menu()}`;
+    if (S.screen === 'game') foot = `<button type="button" class="quiet" data-help aria-expanded="${help}">${t('help')}</button>${help ? rules(S.gid) : ''}` + foot;
     h = `<header class="me">${plate(me)}<strong>${esc(me?.name)}</strong><span>${S.screen === 'game' ? t('g_' + S.gid) : S.code}</span></header>${state === 'reconnecting' ? `<p class="lost" role="status">${t('reconnecting')} <button type="button" data-leave>${t('leave')}</button></p>` : ''}<main class="play">${body}</main><footer>${foot}${S.screen === 'game' ? '' : `<p class="hint">${t('my_lang')}</p>${langs()}<button type="button" class="quiet" data-share>${t(copied ? 'copied' : 'share')}</button><button type="button" class="quiet" data-leave>${t('leave')}</button>`}</footer>`;
   }
   if (h === last) return;
@@ -82,7 +86,7 @@ app.addEventListener('click', e => {
   else if ('share' in d) share();
   else if (d.tvl2 !== undefined) link?.send({ t: 'tvlang2', l: d.tvl2 });
   else if (d.tvl) link?.send({ t: 'tvlang', l: d.tvl });
-  else if (d.pick) { picked = picked === d.pick ? null : d.pick; render(); }
+  else if (d.pick) { picked = picked === d.pick ? null : d.pick; if (S?.cap === S?.me) link?.send({ t: 'peek', id: picked }); render(); }
   else if (d.start) { link?.send({ t: 'start', id: d.start }); picked = null; }
   else if (d.m) link?.send({ t: d.m });
   else if ('end' in d) { if (sure) link?.send({ t: 'end' }); sure = !sure; render(); }

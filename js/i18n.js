@@ -97,6 +97,7 @@ export const T = {
   n_type: ['Escribe un número', 'Type a number', 'Skriv ett tal'], n_answer: ['Respuesta: {n}', 'Answer: {n}', 'Svaret: {n}'],
   you_got: ['+{n} puntos', '+{n} points', '+{n} poäng'],
 
+  vote_this: ['Votar por este', 'Vote for this', 'Rösta på det här'], voted: ['Tu voto ✓', 'Your vote ✓', 'Din röst ✓'],
   g_who: ['¿Quién de Aquí?', 'Who Here?', 'Vem av Oss?'],
   d_who: ['Voten por la persona que mejor encaja. Si votas como la mayoría, sumas 100.', 'Vote for the person who fits best. Vote with the majority to score 100.', 'Rösta på den som passar bäst. Röstar du som de flesta får du 100 poäng.'],
   who_vote: ['Vota por alguien', 'Vote for someone', 'Rösta på någon'],

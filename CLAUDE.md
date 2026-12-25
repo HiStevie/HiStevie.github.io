@@ -22,6 +22,7 @@ Statisk sajt utan byggsteg, för GitHub Pages. Använd relativa sökvägar.
 - Data från mobiler är opålitlig: kontrollera den i `act` och använd `esc()` för all text från spelare.
 - `phone(pid)` får aldrig innehålla andras dolda kort eller svar.
 - Endast ledaren (`cap`) får skicka `next`. Varje spel har `presence()` så att ingen väntar på frånkopplade.
+- Varje spel har instruktioner i `js/rules.js`; ändras reglerna ska texten ändras.
 - Nya texter måste finnas på alla tre språken.
 
 ## Tester
