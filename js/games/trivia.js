@@ -1,9 +1,9 @@
-import { Game, shuffle, esc, btn, isInt } from '../util.js';
+import { Game, draw, shuffle, esc, btn, isInt } from '../util.js';
 import { L, t, both } from '../i18n.js';
 import { TRIVIA } from '../content.js';
 const ROUNDS = 10;
 class Trivia extends Game {
-  constructor(p) { super(p); this.qs = shuffle(TRIVIA).slice(0, ROUNDS); this.n = -1; this.log = []; this.next(); }
+  constructor(p) { super(p); this.qs = draw('trivia', TRIVIA, ROUNDS); this.n = -1; this.log = []; this.next(); }
   next() {
     if (++this.n >= this.qs.length) return this.finish();
     const [q, ...a] = this.qs[this.n], ord = shuffle([0, 1, 2, 3]);

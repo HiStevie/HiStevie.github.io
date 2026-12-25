@@ -37,3 +37,16 @@ export class Game {
   isBot(pid) { return !!this.players.find(p => p.pid === pid)?.bot; }
   finish() { this.over = true; this.deadline = null; }
 }
+
+// Drar n rader utan upprepning: en rad kommer inte tillbaka förrän hela högen har visats (sparas på tv:n).
+const dealt = {};
+export function draw(bag, items, n) {
+  const key = 'sm-dealt-' + bag, id = x => JSON.stringify(x);
+  if (!dealt[bag]) { try { dealt[bag] = JSON.parse(localStorage.getItem(key)); } catch (e) {} }
+  let seen = new Set(dealt[bag]);
+  const out = shuffle(items.filter(x => !seen.has(id(x)))).slice(0, n);
+  if (out.length < n) { seen = new Set(); out.push(...shuffle(items.filter(x => !out.includes(x))).slice(0, n - out.length)); }
+  out.forEach(x => seen.add(id(x))); dealt[bag] = [...seen];
+  try { localStorage.setItem(key, JSON.stringify(dealt[bag])); } catch (e) {}
+  return out;
+}

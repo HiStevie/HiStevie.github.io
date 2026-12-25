@@ -1,4 +1,4 @@
-import { Game, shuffle, esc, btn, clean, rnd } from '../util.js';
+import { Game, draw, shuffle, esc, btn, clean, rnd } from '../util.js';
 import { L, t, both } from '../i18n.js';
 import { SCALES } from '../content.js';
 export const points = d => d <= 4 ? 4 : d <= 10 ? 3 : d <= 18 ? 2 : d <= 27 ? 1 : 0;
@@ -8,7 +8,7 @@ class Scale extends Game {
     // Bara människor ger ledtrådar (utom när det inte finns några).
     const people = this.order.filter(q => !this.isBot(q)), g = people.length ? people : this.order;
     this.guides = g.length <= 3 ? [...g, ...g] : [...g];
-    this.m = this.guides.length; this.sc = shuffle(SCALES).slice(0, this.m); this.n = -1; this.next();
+    this.m = this.guides.length; this.sc = draw('scales', SCALES, this.m); this.n = -1; this.next();
   }
   next() {
     if (++this.n >= this.m) return this.finish();

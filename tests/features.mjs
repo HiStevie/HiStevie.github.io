@@ -51,4 +51,12 @@ for (const id of ['trivia', 'all', 'truth', 'near']) {
 // Musiken: alla noter är rimliga i båda stilarna.
 const { notes } = await import('../js/music.js');
 for (const style of ['lobby', 'game']) for (let s = 0; s < 128; s++) for (const x of notes(style, s)) assert(x.n > 30 && x.n < 100 && x.len > 0 && x.v > 0, style + ' ' + s);
+// Inga upprepningar förrän hela högen har visats, sedan börjar den om.
+const { draw } = await import('../js/util.js'), C = await import('../js/content.js');
+{
+  const items = [...Array(25).keys()], a = draw('t', items, 10), b = draw('t', items, 10), c = draw('t', items, 10);
+  assert.equal(new Set([...a, ...b, ...c.slice(0, 5)]).size, 25); assert.equal(new Set(c).size, 10);
+}
+for (const [name, list] of Object.entries(C)) assert.equal(new Set(list.map(x => JSON.stringify(name === 'WORDS' ? x : x[0]))).size, list.length, 'dubblett i ' + name);
+for (const q of C.TRIVIA) assert.equal(new Set(q.slice(1).map(x => [].concat(x)[1] ?? [].concat(x)[0])).size, 4, 'lika svar: ' + q[0][1]);
 console.log('features ok');

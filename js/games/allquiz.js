@@ -1,11 +1,11 @@
-import { Game, shuffle, esc, btn, isInt } from '../util.js';
+import { Game, draw, shuffle, esc, btn, isInt } from '../util.js';
 import { L, t, both } from '../i18n.js';
 import { TRIVIA, TRUTHS } from '../content.js';
 const ROUNDS = 10;
 const YES = ['Verdad', 'True', 'Sant'], NO = ['Mentira', 'False', 'Falskt'];
 // Alla svarar samtidigt. Två varianter: fyra alternativ, eller sant/falskt.
 class AllQuiz extends Game {
-  constructor(p, items) { super(p); this.qs = shuffle(items).slice(0, ROUNDS); this.n = -1; this.log = []; this.next(); }
+  constructor(p, bag, items) { super(p); this.qs = draw(bag, items, ROUNDS); this.n = -1; this.log = []; this.next(); }
   next() {
     if (++this.n >= this.qs.length) return this.finish();
     this.load(this.qs[this.n]); this.ans = {}; this.got = {}; this.phase = 'ask'; this.timer(20);
@@ -33,11 +33,11 @@ class AllQuiz extends Game {
   phone(pid) { return { ...this.tv(), done: undefined, did: pid in this.ans }; }
 }
 class Choice extends AllQuiz {
-  constructor(p) { super(p, TRIVIA); }
+  constructor(p) { super(p, 'trivia', TRIVIA); }
   load([q, ...a]) { const ord = shuffle([0, 1, 2, 3]); this.q = q; this.opts = ord.map(i => a[i]); this.good = ord.indexOf(0); }
 }
 class Truth extends AllQuiz {
-  constructor(p) { super(p, TRUTHS); }
+  constructor(p) { super(p, 'truths', TRUTHS); }
   load([q, yes]) { this.q = q; this.opts = [YES, NO]; this.good = yes ? 0 : 1; }
 }
 const game = (id, icon, Cls) => ({

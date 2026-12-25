@@ -1,9 +1,9 @@
-import { Game, shuffle, esc, btn, clean, isInt } from '../util.js';
+import { Game, draw, shuffle, esc, btn, clean, isInt } from '../util.js';
 import { L, t, both } from '../i18n.js';
 import { QUIPS, BOT_QUIPS } from '../content.js';
 const ROUNDS = 4;
 class Quips extends Game {
-  constructor(p) { super(p); this.qs = shuffle(QUIPS).slice(0, ROUNDS); this.n = -1; this.next(); }
+  constructor(p) { super(p); this.qs = draw('quips', QUIPS, ROUNDS); this.n = -1; this.next(); }
   next() {
     if (++this.n >= ROUNDS) return this.finish();
     this.sub = {}; this.votes = {}; this.list = []; this.phase = 'write'; this.timer(80);

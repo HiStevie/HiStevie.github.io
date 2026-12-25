@@ -1,4 +1,4 @@
-import { Game, shuffle, esc, btn, clean, isInt, rnd } from '../util.js';
+import { Game, draw, shuffle, esc, btn, clean, isInt, rnd } from '../util.js';
 import { L, t, both } from '../i18n.js';
 import { WORDS } from '../content.js';
 // Kort: 0 = Mango, 1 = Agave, 2 = neutral, 3 = chili
@@ -9,7 +9,7 @@ class Words extends Game {
     const seats = [...this.order].sort((a, b) => this.isBot(a) - this.isBot(b));
     this.teams = [seats.filter((_, i) => i % 2 === 0), seats.filter((_, i) => i % 2 === 1)];
     this.turn = rnd(2);
-    this.words = shuffle(WORDS).slice(0, 20);
+    this.words = draw('words', WORDS, 20);
     this.key = shuffle([...Array(7).fill(this.turn), ...Array(6).fill(1 - this.turn), ...Array(6).fill(2), 3]);
     this.open = Array(20).fill(false); this.err = null; this.win = null; this.startClue();
   }

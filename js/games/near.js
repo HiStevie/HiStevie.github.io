@@ -1,10 +1,10 @@
-import { Game, shuffle, esc, btn } from '../util.js';
+import { Game, draw, shuffle, esc, btn } from '../util.js';
 import { L, t, both } from '../i18n.js';
 import { NUMBERS } from '../content.js';
 const ROUNDS = 8, POINTS = [100, 60, 30];
 export const parse = v => { const s = String(v).replace(/\s/g, '').replace(',', '.'); return /^-?\d{1,9}(\.\d+)?$/.test(s) ? Number(s) : null; };
 class Near extends Game {
-  constructor(p) { super(p); this.qs = shuffle(NUMBERS).slice(0, ROUNDS); this.n = -1; this.log = []; this.next(); }
+  constructor(p) { super(p); this.qs = draw('numbers', NUMBERS, ROUNDS); this.n = -1; this.log = []; this.next(); }
   next() {
     if (++this.n >= this.qs.length) return this.finish();
     [this.q, this.a, this.year] = this.qs[this.n]; this.g = {}; this.got = {}; this.phase = 'ask'; this.timer(35);
