@@ -161,6 +161,12 @@ export const T = {
 
   g_eights: ['Ocho Loco', 'Crazy Eight', 'Vändåtta'],
   d_eights: ['Quédate sin cartas. El 8 cambia de palo, el 2 hace robar dos, la Q salta y el as cambia el sentido.', 'Get rid of your cards. An 8 changes suit, a 2 makes the next player draw two, a Q skips and an ace reverses.', 'Bli av med dina kort. 8 byter färg, 2 ger nästa två kort, Q hoppar över och ess vänder riktningen.'],
+  g_last: ['La Última', 'Last Card', 'Sista Kortet'],
+  d_last: ['Quédate sin cartas, combina color o número y grita «¡Última!» cuando te quede una.', 'Get rid of your cards, match colour or number and shout “Last card!” when you have one left.', 'Bli av med dina kort, matcha färg eller siffra och ropa ”Sista kortet!” när du har ett kvar.'],
+  l_now: ['Color actual', 'Current colour', 'Aktuell färg'], e_suit_color: ['Elige el color', 'Choose the colour', 'Välj färg'],
+  l_c0: ['Rojo', 'Red', 'Röd'], l_c1: ['Amarillo', 'Yellow', 'Gul'], l_c2: ['Verde', 'Green', 'Grön'], l_c3: ['Azul', 'Blue', 'Blå'],
+  l_call: ['¡Última!', 'Last card!', 'Sista kortet!'], l_said: ['{name} grita «¡Última!»', '{name} shouts “Last card!”', '{name} ropar ”Sista kortet!”'],
+  l_catch: ['¡{name} no lo dijo!', '{name} didn’t say it!', '{name} glömde ropa!'], l_caught: ['{name} olvidó decirlo y roba 2', '{name} forgot to say it and draws 2', '{name} glömde ropa och tar 2 kort'],
   e_draw: ['Robar carta', 'Draw a card', 'Ta ett kort'],
   e_pass: ['Pasar', 'Pass', 'Passa'],
   e_suit: ['Elige el palo', 'Choose the suit', 'Välj färg'],

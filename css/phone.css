@@ -51,3 +51,5 @@ footer .rules{color:var(--soft);align-self:stretch}
 *{touch-action:manipulation}
 
 .review{display:flex;flex-direction:column;gap:.5rem}.review li{background:var(--lift);border-radius:.6rem;padding:.6rem .8rem;border-left:.35rem solid transparent}.review li.yes{border-color:var(--lime)}.review li.no{border-color:var(--chile)}.review .own{color:var(--soft);font-weight:600}
+
+.shoutbtn{font-size:1.5rem}

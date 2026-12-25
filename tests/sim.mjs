@@ -21,6 +21,7 @@ for(const g of GAMES){let fin=0,steps=0;const N=150;
    const tot=()=>Object.values(G.score).reduce((a,b)=>a+b,0);
    if(g.id==='poker'){const s=tot()+(G.phase==='play'?Object.values(G.p).reduce((a,x)=>a+x.total,0):0);assert.equal(s,n*1000);assert(Object.values(G.score).every(x=>x>=0))}
    if(g.id==='eights'){assert.equal(G.pile.length+G.disc.length+Object.values(G.hands).flat().length,n>5?104:52)}
+   if(g.id==='last')assert.equal(G.pile.length+G.disc.length+Object.values(G.hands).flat().length,n>7?216:108);
    if(g.id==='black')assert(Object.values(G.score).every(x=>x>=0));
    const opts=[];for(const p of ps.filter(p=>p.on)){const cc={...c,me:p.pid};const v=JSON.parse(JSON.stringify(G.phone(p.pid)));const h=g.phone(v,cc);assert(!/undefined|NaN|\[object/.test(h),g.id+h);for(const a of acts(h))opts.push([p.pid,a])}
    if(opts.length&&Math.random()>.03){const[p,a]=pick(opts);G.act(p,a);for(const bad of[{t:'raise',val:'x'},{t:'pick',i:99},{t:'ans',i:{}},{t:'play',c:-4},{t:'vote',i:-1}])if(Math.random()<.02)G.act(p,bad)}else G.timeout();steps++}

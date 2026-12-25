@@ -25,8 +25,8 @@ for (const g of GAMES.filter(g => g.bot)) for (let run = 0; run < 50; run++) {
   for (; k < 20000 && !G.over; k++) {
     if (G.phase === 'reveal') { G.act(ps[0].pid, { t: 'next' }); continue; }
     let move; const p = ps.find(p => (move = g.bot(G, p.pid)));
-    // Snabbfinger väntar med flit: spola fram klockan.
-    if (!p && ['open', 'ask'].includes(G.phase)) { G.deadline -= 5000; continue; }
+    // Snabbfinger och Sista Kortet väntar med flit: spola fram klockan.
+    if (!p && (['open', 'ask'].includes(G.phase) || G.exposed)) { G.deadline -= 5000; continue; }
     assert(p, g.id + ' fastnade i ' + G.phase);
     const before = JSON.stringify([G.phase, G.tv()]); G.act(p.pid, move);
     assert(G.over || JSON.stringify([G.phase, G.tv()]) !== before || g.id === 'poker' || g.id === 'eights', g.id + ' drag utan effekt');
@@ -59,4 +59,26 @@ const { draw } = await import('../js/util.js'), C = await import('../js/content.
 }
 for (const [name, list] of Object.entries(C)) assert.equal(new Set(list.map(x => JSON.stringify(name === 'WORDS' ? x : x[0]))).size, list.length, 'dubblett i ' + name);
 for (const q of C.TRIVIA) assert.equal(new Set(q.slice(1).map(x => [].concat(x)[1] ?? [].concat(x)[0])).size, 4, 'lika svar: ' + q[0][1]);
+// Sista Kortet: leken, +4-regeln och ropet.
+{
+  const L = await import('../js/games/last.js'), mod = byId('last');
+  const all = [...Array(108).keys()], count = (s, v) => all.filter(c => L.color(c) === s && L.value(c) === v).length;
+  for (let s = 0; s < 4; s++) { assert.equal(count(s, 0), 1); for (let v = 1; v <= 12; v++) assert.equal(count(s, v), 2); }
+  assert.equal(count(4, 13), 4); assert.equal(count(4, 14), 4);
+  const card = (s, v) => all.find(c => L.color(c) === s && L.value(c) === v);
+  const setup = () => { const G = new mod.Cls(mk(3)); const [a, b, c] = G.order; G.disc = [card(0, 5)]; G.color = 0; return { G, a, b, c }; };
+  let { G, a, b, c } = setup(); G.hands[a] = [card(0, 1), card(4, 14)];
+  assert(!G.ok(card(4, 14), a), '+4 med färgen på hand'); G.hands[a] = [card(1, 1), card(4, 14)]; assert(G.ok(card(4, 14), a));
+  G.act(a, { t: 'play', c: card(4, 14) }); G.act(a, { t: 'color', c: 2 }); assert.equal(G.hands[b].length, 11); assert.equal(G.who, c); assert.equal(G.color, 2);
+  assert.equal(G.exposed, a); G.act(c, { t: 'catch' }); assert.equal(G.hands[a].length, 3); assert.equal(G.exposed, null);
+  ({ G, a, b, c } = setup()); G.hands[a] = [card(0, 1), card(0, 2)]; G.act(a, { t: 'call' }); G.act(a, { t: 'play', c: card(0, 1) });
+  assert.equal(G.exposed, null); G.act(b, { t: 'catch' }); assert.equal(G.hands[a].length, 1);
+  ({ G, a, b, c } = setup()); G.hands[a] = [card(0, 1), card(0, 2)]; G.act(a, { t: 'play', c: card(0, 1) }); G.act(b, { t: 'draw' }); G.act(c, { t: 'catch' });
+  assert.equal(G.hands[a].length, 1, 'för sent att påpeka');
+  for (let n = 2; n <= 10; n++) {
+    const ps = mk(n).map(p => ({ ...p, bot: true })), H = new mod.Cls(ps);
+    for (let k = 0; k < 20000 && !H.over; k++) { if (H.phase === 'reveal') { H.act('p0', { t: 'next' }); continue; } let move; const p = ps.find(p => (move = mod.bot(H, p.pid))); if (p) H.act(p.pid, move); else H.deadline -= 5000; }
+    assert(H.over, 'sista kortet med ' + n);
+  }
+}
 console.log('features ok');

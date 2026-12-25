@@ -58,6 +58,15 @@ four: [
   ["Gana la ronda quien ponga cuatro seguidas: en fila, columna o diagonal.","Four in a row, column or diagonal wins the round.","Fyra i följd vågrätt, lodrätt eller diagonalt vinner ronden."],
   ["Son 3 rondas.","There are 3 rounds.","Det är 3 ronder."],
 ],
+last: [
+  ["Cada quien recibe 7 cartas. Gana quien se quede primero sin cartas.","Everyone gets 7 cards. The first to run out wins.","Alla får 7 kort. Den som först blir av med alla vinner."],
+  ["En tu turno juega una carta del mismo color, número o símbolo que la de arriba.","On your turn play a card with the same colour, number or symbol as the top one.","På din tur lägger du ett kort med samma färg, siffra eller symbol som det översta."],
+  ["Si no puedes o no quieres, roba 1 carta. Si sirve, puedes jugarla enseguida; si no, pasa el turno.","If you cannot or will not play, draw 1 card. If it fits you may play it at once, otherwise the turn passes.","Kan eller vill du inte lägga tar du 1 kort. Går det att spela får du lägga det direkt, annars går turen vidare."],
+  ["⊘ salta al siguiente. ⇄ cambia el sentido (entre dos, salta). +2: el siguiente roba 2 y pierde el turno.","⊘ skips the next player. ⇄ reverses (with two players it skips). +2: the next player draws 2 and misses the turn.","⊘ nästa står över. ⇄ byter riktning (vid två spelare som stopp). +2: nästa drar 2 kort och står över."],
+  ["★ eliges el color. +4: eliges color y el siguiente roba 4 y pierde el turno; solo si no tienes el color actual. No se acumulan.","★ you choose the colour. +4: choose the colour, the next player draws 4 and misses the turn; only if you lack the current colour. No stacking.","★ du väljer färg. +4: välj färg, nästa drar 4 kort och står över; bara om du saknar den aktiva färgen. Inget staplas."],
+  ["Al quedarte con una carta toca «¡Última!». Si te pillan antes de que empiece el siguiente turno, robas 2.","When you go down to one card tap “Last card!”. If someone catches you before the next turn starts, you draw 2.","När du får ett kort kvar måste du trycka ”Sista kortet!”. Hinner någon påpeka det innan nästa tur börjar tar du 2 kort."],
+  ["Quien gana suma las cartas de los demás: números su valor, ⊘ ⇄ +2 valen 20, ★ y +4 valen 50.","The winner scores the others’ cards: numbers their value, ⊘ ⇄ +2 are 20, ★ and +4 are 50.","Vinnaren får poäng för de andras kort: siffror sitt värde, ⊘ ⇄ +2 ger 20, ★ och +4 ger 50."],
+],
 eights: [
   ["Recibes 5 cartas (7 si juegan dos). Gana quien se quede sin cartas.","You get 5 cards (7 with two players). First to run out wins the round.","Du får 5 kort (7 om ni är två). Först att bli av med alla vinner ronden."],
   ["En tu turno juega una carta del mismo palo o número que la de arriba.","On your turn play a card with the same suit or number as the top one.","På din tur lägger du ett kort med samma färg eller valör som det översta."],
