@@ -1,10 +1,10 @@
 /* global qrcode */
 import { esc, clean, lastIndex } from './util.js';
-import { t, initLang, setLang, getLang, LANGS } from './i18n.js';
+import { t, initLang, setLang, getLang, LANGS, LANG_NAMES, initSecond, setSecond, getSecond } from './i18n.js';
 import { byId } from './games/index.js';
 import { host, newCode, keepAwake } from './net.js';
 import { ctx, plate, langs, ranking } from './ui.js';
-initLang();
+initLang(); initSecond();
 const oops = e => {
   const d = document.getElementById('oops') || document.body.appendChild(Object.assign(document.createElement('p'), { id: 'oops' }));
   d.textContent = `${e?.message || e} · ${(navigator.userAgent.match(/(Chrome|Firefox|Version)\/[\d.]+/) || [''])[0]}`;
@@ -48,7 +48,7 @@ function sync() {
   }
   if (game?.over) finish();
   save(); chime();
-  const list = pub(), base = { t: 's', screen, code, players: list, cap: cap(), gid: mod?.id, tvl: getLang(), result, votes: tally() };
+  const list = pub(), base = { t: 's', screen, code, players: list, cap: cap(), gid: mod?.id, tvl: getLang(), tvl2: getSecond() || '', result, votes: tally() };
   for (const p of players) if (p.conn?.open) {
     try { p.conn.send({ ...base, me: p.pid, voted: votes.get(p.pid) ?? null, v: game && game.has(p.pid) ? JSON.parse(JSON.stringify(game.phone(p.pid))) : null }); } catch (e) { console.error(e); oops(e); }
   }
@@ -98,6 +98,7 @@ function onConn(conn) {
     else if (m.t === 'bot' && screen !== 'game') { if (m.add && players.length < MAX) { let n = 1; while (players.some(p => p.name === 'Bot ' + n)) n++; const pid = 'p' + nextPid++; players.push({ token: 'bot-' + pid, pid, name: 'Bot ' + n, color: freeColor(), on: true, bot: true }); } else if (!m.add) { const i = lastIndex(players, p => p.bot); if (i >= 0) players.splice(i, 1); } sync(); }
     else if (m.t === 'lobby' && screen === 'results') lobby();
     else if (m.t === 'end' && screen === 'game') { game.abort?.(); finish(); sync(); }
+    else if (m.t === 'tvlang2') { setSecond(m.l); last = ''; sync(); }
     else if (m.t === 'tvlang' && LANGS.includes(m.l)) { setLang(m.l); last = ''; sync(); }
   });
   conn.on('close', () => { if (me?.conn === conn) { me.on = false; me.conn = null; sync(); } });
@@ -105,12 +106,13 @@ function onConn(conn) {
 function drop(p, gone) { p.on = false; p.conn = null; if (gone) { const i = players.indexOf(p); if (i >= 0) players.splice(i, 1); } sync(); }
 function kick(pid) { const p = players.find(x => x.pid === pid); if (!p || game) return; const c = p.conn; c?.open && c.send({ t: 'no', why: 'err_kicked' }); setTimeout(() => c?.close(), 400); drop(p, true); }
 
+const second = () => `<div class="langs" role="group">${['', ...LANGS].map(l => `<button type="button" data-lang2="${l}" aria-pressed="${l === (getSecond() || '')}">${l ? LANG_NAMES[l] : t('none')}</button>`).join('')}</div>`;
 function render(list = pub()) {
   const c = ctx(list); let h;
   if (screen === 'lobby') {
     const u = joinURL(), q = qrcode(0, 'M'); q.addData(u.href); q.make();
     h = `<section class="lobby"><div class="brand"><h1 class="logo">Sobremesa</h1><p>${t('tagline')}</p>
-      <div class="langwrap">${langs()}<button type="button" class="ghost" data-full>${t('full')}</button><button type="button" class="ghost" data-sound aria-pressed="${!!audio}">${t(audio ? 'sound_on' : 'sound_off')}</button></div></div>
+      <div class="langwrap">${langs()}<button type="button" class="ghost" data-full>${t('full')}</button><button type="button" class="ghost" data-sound aria-pressed="${!!audio}">${t(audio ? 'sound_on' : 'sound_off')}</button></div><div class="langwrap second"><span>${t('tv_lang2')}</span>${second()}</div></div>
       <div class="join"><div class="qr" role="img" aria-label="QR">${q.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}</div>
       <div><p class="scan">${t('scan')}</p><p class="url">${t('or_go', { url: u.host + u.pathname })}</p><p class="kicker">${t('code')}</p><p class="code">${code}</p></div></div></section>
       <section class="tablecloth"><div class="row places">${list.length ? list.map(p => `<button type="button" class="place" data-kick="${p.pid}" aria-label="${t('remove', { name: p.name })}">${plate(p)}<strong>${esc(p.name)}</strong></button>`).join('') : `<p class="empty">${t('empty_table')}</p>`}</div>
@@ -124,11 +126,13 @@ function render(list = pub()) {
       <ol class="podium">${r.map(x => `<li class="${x.place === 1 ? 'first' : ''}"><b>${x.place}</b>${plate(x.p)}<strong>${esc(x.p.name)}</strong>${result.team ? '' : `<span>${x.s}</span>`}</li>`).join('')}</ol><p class="status">${t('cap_picks', { name: c.name(cap()) })}</p></section>`;
   }
   document.body.dataset.screen = screen;
+  document.body.classList.toggle('dual', !!getSecond() && getSecond() !== getLang());
   if (h !== last) { $('#app').innerHTML = last = h; }
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.lang) { setLang(b.dataset.lang); sync(); }
+  else if (b.dataset.lang2 !== undefined) { setSecond(b.dataset.lang2); last = ''; sync(); }
   else if (b.dataset.kick) kick(b.dataset.kick);
   else if ('sound' in b.dataset) { if (audio) { audio.close(); audio = null; } else { audio = new AudioContext(); tone(587, 880); } render(); }
   else if ('full' in b.dataset) document.documentElement.requestFullscreen?.().catch(() => {});

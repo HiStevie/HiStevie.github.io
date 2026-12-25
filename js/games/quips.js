@@ -1,5 +1,5 @@
 import { Game, shuffle, esc, btn, clean, isInt } from '../util.js';
-import { L, t } from '../i18n.js';
+import { L, t, both } from '../i18n.js';
 import { QUIPS, BOT_QUIPS } from '../content.js';
 const ROUNDS = 4;
 class Quips extends Game {
@@ -40,7 +40,8 @@ class Quips extends Game {
     return { ...v, did: this.phase === 'write' ? pid in this.sub : pid in this.votes, mine: this.list.findIndex(a => a.pid === pid) };
   }
 }
-const line = q => esc(L(q)).replace('____', '<span class="blank"></span>');
+const blank = s => s.split('____').join('<span class="blank"></span>');
+const line = q => blank(esc(L(q)));
 export default {
   id: 'quips', min: 3, max: 16, icon: '✎', kind: 'party', scores: true, Cls: Quips,
   bot: (G, pid) => {
@@ -48,7 +49,7 @@ export default {
     if (G.phase === 'vote' && !(pid in G.votes)) { const i = G.list.map((a, i) => a.pid === pid ? -1 : i).filter(i => i >= 0); return i.length ? { t: 'vote', i: i[Math.floor(Math.random() * i.length)] } : null; }
     return null;
   },
-  tv: (v, c) => `<p class="kicker">${t('round', { n: v.n, m: v.m })}</p><h1 class="ask ${v.phase === 'write' ? '' : 'small'}">${line(v.q)}</h1>` +
+  tv: (v, c) => `<p class="kicker">${t('round', { n: v.n, m: v.m })}</p><h1 class="ask ${v.phase === 'write' ? '' : 'small'}">${blank(both(v.q))}</h1>` +
     (v.phase === 'write' ? `<p class="status">${t('q_write')}</p>${c.plates(v.done)}`
       : v.list.length < 2 ? `<p class="status">${t('q_none')}</p>`
       : `<ul class="notes n${v.list.length > 6 ? 'many' : 'few'}">${(v.phase === 'reveal' ? [...v.list].sort((a, b) => b.n - a.n) : v.list).map((a, i, l) => `<li class="${v.phase === 'reveal' && a.n && a.n === l[0].n ? 'top' : ''}">${esc(a.text)}${a.pid ? `<small>${esc(c.name(a.pid))} · ${t('q_votes', { n: a.n })}</small>` : ''}</li>`).join('')}</ul><p class="status">${v.phase === 'vote' ? t('q_vote') : ''}</p>`),

@@ -12,7 +12,7 @@ assert.equal(kind('As 2s 3s 4s 5s Kd Kh'),8);assert.equal(kind('Ah 2s 3s 4s 5s K
 assert(cmp(best(cd('As Ks Qs Js 9s 2d 3d')),best(cd('Ah Kh Qh Jh 8h 2d 3d')))>0);assert(cmp(best(cd('2h 2s Kc Kd 5s 5d Ah')),best(cd('2h 2s Kc Kd 5s 5d Qh')))>0);
 assert.deepEqual(sidePots([{pid:'a',total:100},{pid:'b',total:300},{pid:'c',total:300},{pid:'d',total:50,folded:true}]),[{amount:350,who:['a','b','c']},{amount:400,who:['b','c']}]);
 const dec=s=>s.replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
-const acts=h=>[...h.matchAll(/<button([^>]*)>/g)].filter(m=>!/ disabled/.test(m[1])).map(m=>{const s=m[1],q=s.match(/data-act="([^"]*)"/)||s.match(/data-act='([^']*)'/);const a=JSON.parse(dec(q[1]));const f=s.match(/data-from="#(\w+)"/);if(f){const r=h.match(new RegExp(`id="${f[1]}" min="(\\d+)" max="(\\d+)"`));a.val=r?+r[1]+Math.floor(Math.random()**3*(+r[2]-r[1]+1)):'zz'+Math.random().toString(36).slice(2,8)}return a});
+const acts=h=>[...h.matchAll(/<button([^>]*)>/g)].filter(m=>!/ disabled/.test(m[1])).map(m=>{const s=m[1],q=s.match(/data-act="([^"]*)"/)||s.match(/data-act='([^']*)'/);const a=JSON.parse(dec(q[1]));const f=s.match(/data-from="#(\w+)"/);if(f){if(f[1]==='num'){a.val=String(Math.floor(Math.random()*3000));return a}const r=h.match(new RegExp(`id="${f[1]}" min="(\\d+)" max="(\\d+)"`));a.val=r?+r[1]+Math.floor(Math.random()**3*(+r[2]-r[1]+1)):'zz'+Math.random().toString(36).slice(2,8)}return a});
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 for(const g of GAMES){let fin=0,steps=0;const N=150;
  for(let k=0;k<N;k++){const n=g.min+Math.floor(Math.random()*(g.max-g.min+1));const ps=[...Array(n)].map((_,i)=>({pid:'p'+i,name:`<b>${i}`,on:Math.random()>.1}));if(!ps.some(p=>p.on))ps[0].on=true;

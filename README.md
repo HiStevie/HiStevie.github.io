@@ -12,6 +12,9 @@ Tv:n visar spelet och mobilerna är handkontroller. Varje person väljer språk 
 | Spel | Español | English | Spelare |
 |---|---|---|---|
 | Snabbfinger | Dedo Rápido | Quick Finger | 1–16 |
+| Alla Svarar | Todos Contestan | All Answer | 1–16 |
+| Sant eller Falskt? | ¿Verdad o Mentira? | True or False? | 1–16 |
+| Närmast Vinner | Casi Casi | Close Call | 1–16 |
 | Lös Tunga | Lengua Suelta | Loose Tongue | 3–16 |
 | Lagom | Al Punto | Just Right | 2–16 |
 | Vem av Oss? | ¿Quién de Aquí? | Who Here? | 3–16 |
@@ -24,6 +27,7 @@ Tv:n visar spelet och mobilerna är handkontroller. Varje person väljer språk 
 Marker i kortspelen är bara på låtsas.
 
 Den som gick med först kan lägga till botar, som spelar alla spel. Alla andra kan rösta på nästa spel.
+Tv:n kan visa frågor och ord på två språk samtidigt (välj andra språket i lobbyn eller på ledarens mobil).
 Ljudet slås på med knappen i tv:ns lobby.
 
 ## Lägg upp på GitHub Pages

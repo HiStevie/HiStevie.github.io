@@ -1,5 +1,5 @@
 import { Game, shuffle, esc, btn, clean, rnd } from '../util.js';
-import { L, t } from '../i18n.js';
+import { L, t, both } from '../i18n.js';
 import { SCALES } from '../content.js';
 export const points = d => d <= 4 ? 4 : d <= 10 ? 3 : d <= 18 ? 2 : d <= 27 ? 1 : 0;
 class Scale extends Game {
@@ -42,7 +42,7 @@ class Scale extends Game {
   phone(pid) { return { ...this.tv(), target: pid === this.guide || this.phase === 'reveal' ? this.target : null, did: pid in this.g }; }
 }
 const zones = x => x === null ? '' : [[27, 1], [18, 2], [10, 3], [4, 4]].map(([w, p]) => { const a = Math.max(0, x - w), b = Math.min(100, x + w); return `<i class="z z${p}" style="left:${a}%;width:${b - a}%"></i>`; }).join('');
-const band = (v, pins = '') => `<div class="scale"><div class="band">${zones(v.target)}${pins}</div><div class="ends"><span>${esc(L(v.sc[0]))}</span><span>${esc(L(v.sc[1]))}</span></div></div>`;
+const band = (v, pins = '') => `<div class="scale"><div class="band">${zones(v.target)}${pins}</div><div class="ends"><span>${both(v.sc[0])}</span><span>${both(v.sc[1])}</span></div></div>`;
 export default {
   id: 'scale', min: 2, max: 16, icon: '◐', kind: 'party', scores: true, Cls: Scale,
   bot: (G, pid) => {

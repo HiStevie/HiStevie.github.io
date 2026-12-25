@@ -1,5 +1,5 @@
 import { Game, shuffle, esc, btn, isInt } from '../util.js';
-import { L, t } from '../i18n.js';
+import { L, t, both } from '../i18n.js';
 import { TRIVIA } from '../content.js';
 const ROUNDS = 10;
 class Trivia extends Game {
@@ -40,8 +40,8 @@ export default {
     return null;
   },
   tv: (v, c) => `<p class="kicker">${t('round', { n: v.n, m: v.m })}</p>
-    <h1 class="ask">${esc(L(v.q))}</h1>
-    <ol class="opts">${v.opts.map((o, i) => `<li class="${v.good === i ? 'good' : v.good !== null ? 'dim' : ''}"><b>${'ABCD'[i]}</b>${esc(L(o))}</li>`).join('')}</ol>
+    <h1 class="ask">${both(v.q)}</h1>
+    <ol class="opts">${v.opts.map((o, i) => `<li class="${v.good === i ? 'good' : v.good !== null ? 'dim' : ''}"><b>${'ABCD'[i]}</b><span>${both(o)}</span></li>`).join('')}</ol>
     <p class="status">${v.phase === 'open' ? t('buzz_open') : v.phase === 'answer' ? t('answers', { name: c.name(v.who) }) : v.who ? t('right', { name: c.name(v.who) }) : t('nobody')}</p>`,
   phone: (v, c) => {
     if (v.phase === 'open') return v.locked.includes(c.me) ? `<p class="big">${t('buzz_out')}</p>`

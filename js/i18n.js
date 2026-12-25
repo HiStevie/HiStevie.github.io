@@ -10,6 +10,16 @@ export function initLang() {
   document.documentElement.lang = lang;
 }
 export const getLang = () => lang;
+// Tv:ns andra språk (bara tv:n sätter det). Frågor och ord visas då på båda.
+let second = null;
+export const getSecond = () => second;
+export const setSecond = l => { second = LANGS.includes(l) ? l : null; try { localStorage.setItem('sm-lang2', second || ''); } catch {} };
+export const initSecond = () => { try { setSecond(new URLSearchParams(location.search).get('lang2') || localStorage.getItem('sm-lang2')); } catch {} };
+// Färdig HTML för innehåll, med andra språket under om det är valt.
+export const both = x => {
+  const a = L(x), b = second && Array.isArray(x) ? x[LANGS.indexOf(second)] : a;
+  return b === a ? esc(a) : `${esc(a)}<span class="alt" lang="${second}">${esc(b)}</span>`;
+};
 export function setLang(l) {
   if (!LANGS.includes(l)) return;
   lang = l; document.documentElement.lang = l;
@@ -75,6 +85,17 @@ export const T = {
   bot_add: ['Sumar un bot', 'Add a bot', 'Lägg till bot'], bot_remove: ['Quitar un bot', 'Remove a bot', 'Ta bort bot'],
   bot_hint: ['Los bots juegan a todo y ocupan los lugares que faltan.', 'Bots play every game and fill the empty seats.', 'Botarna spelar alla spel och fyller tomma platser.'],
   sound_on: ['Sonido: sí', 'Sound: on', 'Ljud: på'], sound_off: ['Sonido: no', 'Sound: off', 'Ljud: av'],
+
+  tv_lang2: ['Segundo idioma en la tele', 'Second language on the TV', 'Andra språk på tv:n'], none: ['Ninguno', 'None', 'Inget'],
+  g_all: ['Todos Contestan', 'All Answer', 'Alla Svarar'],
+  d_all: ['Todos contestan a la vez. Acertar suma 100, y más rápido da hasta 50 extra.', 'Everyone answers at once. A right answer gives 100, plus up to 50 for speed.', 'Alla svarar samtidigt. Rätt ger 100, och snabbhet ger upp till 50 extra.'],
+  g_truth: ['¿Verdad o Mentira?', 'True or False?', 'Sant eller Falskt?'],
+  d_truth: ['¿Es cierto o no? Todos contestan a la vez.', 'Is it true or not? Everyone answers at once.', 'Stämmer det eller inte? Alla svarar samtidigt.'],
+  g_near: ['Casi Casi', 'Close Call', 'Närmast Vinner'],
+  d_near: ['Escriban un número. Los tres más cercanos suman puntos, y acertar exacto da 50 extra.', 'Type a number. The three closest score, and an exact hit gives 50 extra.', 'Skriv ett tal. De tre närmaste får poäng, och exakt rätt ger 50 extra.'],
+  pick_answer: ['Elige una respuesta', 'Pick an answer', 'Välj ett svar'],
+  n_type: ['Escribe un número', 'Type a number', 'Skriv ett tal'], n_answer: ['Respuesta: {n}', 'Answer: {n}', 'Svaret: {n}'],
+  you_got: ['+{n} puntos', '+{n} points', '+{n} poäng'],
 
   g_who: ['¿Quién de Aquí?', 'Who Here?', 'Vem av Oss?'],
   d_who: ['Voten por la persona que mejor encaja. Si votas como la mayoría, sumas 100.', 'Vote for the person who fits best. Vote with the majority to score 100.', 'Rösta på den som passar bäst. Röstar du som de flesta får du 100 poäng.'],

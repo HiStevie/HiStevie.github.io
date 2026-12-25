@@ -39,6 +39,14 @@ html{font-size:min(1.25vw,2.22vh)}body{height:100vh;overflow:hidden}#app{height:
 
 .votes{align-self:center;background:var(--milk);padding:.2rem 1rem;border-radius:2rem;font-weight:700;font-size:1.2rem}
 .tallies{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem}.tallies li{display:flex;align-items:center;gap:.8rem;background:var(--deep);border-radius:3rem;padding:.6rem 1.5rem .6rem 1rem;font-size:1.6rem}.tallies .top{background:#4d6b1f}
-.g-four{gap:.8rem}.g-four .board4{width:min(36rem,100%);gap:.6rem;padding:.8rem}.duel{gap:2rem}.duelist{display:flex;align-items:center;gap:.7rem;font-size:1.5rem;background:var(--deep);border-radius:3rem;padding:.4rem 1.4rem .4rem .8rem;border:.25rem solid transparent}.duelist b{font-size:2rem}.duelist.d1 b{color:var(--mango)}.duelist.d2 b{color:var(--agave)}.duelist.on{border-color:var(--lime)}
+.g-four{gap:.8rem}.g-four .board4{width:min(36rem,100%,58vh);gap:.6rem;padding:.8rem}.duel{gap:2rem}.duelist{display:flex;align-items:center;gap:.7rem;font-size:1.5rem;background:var(--deep);border-radius:3rem;padding:.4rem 1.4rem .4rem .8rem;border:.25rem solid transparent}.duelist b{font-size:2rem}.duelist.d1 b{color:var(--mango)}.duelist.d2 b{color:var(--agave)}.duelist.on{border-color:var(--lime)}
 #oops{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:.4rem 1rem;background:var(--chile);color:#fff;font-size:1rem;text-align:center}
 #debug{position:fixed;left:0;top:0;z-index:5;max-width:100%;padding:.4rem .8rem;background:#000c;color:#fff;font:1rem monospace;white-space:pre-wrap}
+
+.alt{display:block;font-size:.62em;font-weight:600;opacity:.72;line-height:1.15;margin-top:.1em}
+.second{margin-top:.8rem;font-size:1rem;color:var(--soft)}.second .langs{color:inherit}
+.opts li span{min-width:0}
+.dual .stage{gap:.9rem;padding-top:.3rem;padding-bottom:.8rem}.dual .ask{font-size:3rem}.dual .ask.small{font-size:2.2rem}.dual .opts{gap:.6rem}.dual .opts li{font-size:1.7rem;padding:.55rem 1.2rem}
+.dual .w{font-size:1.6rem;min-height:4rem}.dual .w>span{display:block}.dual .grid{gap:.5rem}.dual .scale .ends{font-size:1.5rem}
+.truth{grid-template-columns:1fr 1fr}
+.answer{font-size:4rem;font-weight:900;color:var(--lime);line-height:1}.dual .answer{font-size:3rem}

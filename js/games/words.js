@@ -1,5 +1,5 @@
 import { Game, shuffle, esc, btn, clean, isInt, rnd } from '../util.js';
-import { L, t } from '../i18n.js';
+import { L, t, both } from '../i18n.js';
 import { WORDS } from '../content.js';
 // Kort: 0 = Mango, 1 = Agave, 2 = neutral, 3 = chili
 class Words extends Game {
@@ -53,7 +53,7 @@ class Words extends Game {
 const MARK = ['●', '▲', '', '🌶'];
 const grid = (v, tap) => `<div class="grid">${v.words.map((w, i) => {
   const k = v.key[i], cls = `w ${k !== null ? 'k' + k : ''} ${v.open[i] ? 'open' : ''} ${v.pick === i ? 'pick' : ''}`;
-  const inner = `${esc(L(w))}${k !== null && MARK[k] ? `<em aria-hidden="true">${MARK[k]}</em>` : ''}`;
+  const inner = `<span>${both(w)}</span>${k !== null && MARK[k] ? `<em aria-hidden="true">${MARK[k]}</em>` : ''}`;
   return tap && !v.open[i] ? `<button class="${cls}" data-act='{"t":"pick","i":${i}}'>${inner}</button>` : `<span class="${cls}">${inner}</span>`;
 }).join('')}</div>`;
 const clueTxt = v => `<span class="clue tm${v.turn}">${esc(v.clue.s)} <b>${v.clue.n}</b></span>`;

@@ -127,3 +127,53 @@ export const WHO = [
 
 // Datorspelarnas svar i Lengua Suelta.
 export const BOT_QUIPS = [["Algo con mucho queso","Something with a lot of cheese","Något med väldigt mycket ost"],["Un pingüino con corbata","A penguin in a tie","En pingvin i slips"],["Eso nunca lo hablamos","We never talk about that","Det pratar vi aldrig om"],["Calcetines, pero calientes","Socks, but warm ones","Strumpor, fast varma"],["Mi primo otra vez","My cousin, again","Min kusin, igen"],["Tres gatos y un plan","Three cats and a plan","Tre katter och en plan"],["Sopa de ayer","Yesterday’s soup","Gårdagens soppa"],["Bip bup, no sé","Beep boop, no idea","Bip bop, ingen aning"],["Un aplauso incómodo","An awkward round of applause","En pinsam applåd"],["Lo que diga la abuela","Whatever grandma says","Det mormor säger"],["Puro wifi y esperanza","Just wifi and hope","Bara wifi och hopp"],["Una piña sospechosa","A suspicious pineapple","En misstänkt ananas"],["Siesta obligatoria","A mandatory nap","Obligatorisk tupplur"],["El perro lo firmó","The dog signed it","Hunden skrev under"],["Más salsa, por favor","More sauce, please","Mer sås, tack"],["Un karaoke a las tres","Karaoke at three a.m.","Karaoke klockan tre"]];
+
+// ¿Verdad o Mentira? [påstående, sant?]
+export const TRUTHS = [
+[["Los pulpos tienen tres corazones.","Octopuses have three hearts.","Bläckfiskar har tre hjärtan."],true],
+[["La Gran Muralla China se ve a simple vista desde la Luna.","The Great Wall of China is visible to the naked eye from the Moon.","Kinesiska muren syns med blotta ögat från månen."],false],
+[["El plátano es, botánicamente, una baya.","Botanically, a banana is a berry.","Botaniskt sett är bananen ett bär."],true],
+[["Los murciélagos son ciegos.","Bats are blind.","Fladdermöss är blinda."],false],
+[["La miel puede conservarse durante siglos.","Honey can keep for centuries.","Honung kan hålla i århundraden."],true],
+[["Australia es más ancha que la Luna.","Australia is wider than the Moon.","Australien är bredare än månen."],true],
+[["Los peces dorados solo recuerdan tres segundos.","Goldfish only remember things for three seconds.","Guldfiskar minns bara i tre sekunder."],false],
+[["Un día en Venus dura más que un año en Venus.","A day on Venus is longer than a year on Venus.","Ett dygn på Venus är längre än ett år på Venus."],true],
+[["El monte Everest es la montaña más alta sobre el nivel del mar.","Mount Everest is the highest mountain above sea level.","Mount Everest är det högsta berget över havet."],true],
+[["Las avestruces esconden la cabeza en la arena.","Ostriches bury their heads in the sand.","Strutsar gömmer huvudet i sanden."],false],
+[["Los seres humanos usan solo el diez por ciento del cerebro.","Humans only use ten percent of their brains.","Människor använder bara tio procent av hjärnan."],false],
+[["Las huellas de un koala se parecen mucho a las humanas.","Koala fingerprints look a lot like human ones.","Koalans fingeravtryck liknar människans."],true],
+[["Canadá tiene más lagos que cualquier otro país.","Canada has more lakes than any other country.","Kanada har fler sjöar än något annat land."],true],
+[["Un rayo nunca cae dos veces en el mismo lugar.","Lightning never strikes the same place twice.","Blixten slår aldrig ner två gånger på samma ställe."],false],
+[["El tiburón es un mamífero.","A shark is a mammal.","Hajen är ett däggdjur."],false],
+[["Suecia conduce por la derecha desde 1967.","Sweden has driven on the right since 1967.","Sverige har haft högertrafik sedan 1967."],true],
+[["Las zanahorias siempre han sido naranjas.","Carrots have always been orange.","Morötter har alltid varit orange."],false],
+[["El corazón de una ballena azul pesa más de cien kilos.","A blue whale's heart weighs more than a hundred kilos.","En blåvals hjärta väger mer än hundra kilo."],true],
+[["Río de Janeiro es la capital de Brasil.","Rio de Janeiro is the capital of Brazil.","Rio de Janeiro är Brasiliens huvudstad."],false],
+[["El sonido viaja más rápido en el agua que en el aire.","Sound travels faster in water than in air.","Ljud går snabbare i vatten än i luft."],true],
+[["Los camellos guardan agua en sus jorobas.","Camels store water in their humps.","Kameler lagrar vatten i pucklarna."],false],
+[["El aguacate es originario de América.","The avocado comes from the Americas.","Avokadon kommer ursprungligen från Amerika."],true],
+[["Cleopatra vivió más cerca de la llegada a la Luna que de la construcción de la Gran Pirámide.","Cleopatra lived closer to the Moon landing than to the building of the Great Pyramid.","Kleopatra levde närmare månlandningen än bygget av Cheopspyramiden."],true],
+[["El Sol es una estrella.","The Sun is a star.","Solen är en stjärna."],true],
+];
+
+// Casi Casi: [fråga, svar, är det ett årtal?]
+export const NUMBERS = [
+[["¿En qué año llegó el ser humano a la Luna?","In what year did humans land on the Moon?","Vilket år landade människan på månen?"],1969,true],
+[["¿En qué año cayó el Muro de Berlín?","In what year did the Berlin Wall fall?","Vilket år föll Berlinmuren?"],1989,true],
+[["¿En qué año se hundió el Titanic?","In what year did the Titanic sink?","Vilket år sjönk Titanic?"],1912,true],
+[["¿En qué año llegó Colón a América?","In what year did Columbus reach the Americas?","Vilket år kom Columbus till Amerika?"],1492,true],
+[["¿En qué año salió el primer iPhone?","In what year was the first iPhone released?","Vilket år släpptes den första Iphonen?"],2007,true],
+[["¿En qué año empezó la Revolución Mexicana?","In what year did the Mexican Revolution begin?","Vilket år började den mexikanska revolutionen?"],1910,true],
+[["¿En qué año se hundió el barco sueco Vasa?","In what year did the Swedish ship Vasa sink?","Vilket år sjönk regalskeppet Vasa?"],1628,true],
+[["¿Cuántos huesos tiene un adulto?","How many bones does an adult have?","Hur många ben har en vuxen människa?"],206,false],
+[["¿Cuántas teclas tiene un piano de cola estándar?","How many keys does a standard grand piano have?","Hur många tangenter har en vanlig flygel?"],88,false],
+[["¿Cuántos países hay en Sudamérica?","How many countries are there in South America?","Hur många länder finns det i Sydamerika?"],12,false],
+[["¿Cuántos elementos tiene la tabla periódica?","How many elements are in the periodic table?","Hur många grundämnen finns i periodiska systemet?"],118,false],
+[["¿Cuántas cartas tiene una baraja sin comodines?","How many cards are in a deck without jokers?","Hur många kort har en kortlek utan jokrar?"],52,false],
+[["¿Cuántos minutos hay en un día?","How many minutes are there in a day?","Hur många minuter går det på ett dygn?"],1440,false],
+[["¿Cuántos metros mide la Torre Eiffel, con antenas?","How tall is the Eiffel Tower in metres, antennas included?","Hur hög är Eiffeltornet i meter, med antenner?"],330,false],
+[["¿Cuántos dientes tiene un adulto, con las muelas del juicio?","How many teeth does an adult have, wisdom teeth included?","Hur många tänder har en vuxen, med visdomständer?"],32,false],
+[["¿Cuántos anillos tiene la bandera olímpica?","How many rings are on the Olympic flag?","Hur många ringar har den olympiska flaggan?"],5,false],
+[["¿Cuántas estrellas tiene la bandera de Estados Unidos?","How many stars are on the flag of the United States?","Hur många stjärnor har USA:s flagga?"],50,false],
+[["¿Cuántas patas tiene una araña?","How many legs does a spider have?","Hur många ben har en spindel?"],8,false],
+];

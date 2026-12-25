@@ -1,5 +1,5 @@
 import { esc, clean } from './util.js';
-import { t, initLang, setLang } from './i18n.js';
+import { t, initLang, setLang, LANGS, LANG_NAMES } from './i18n.js';
 import { GAMES, byId } from './games/index.js';
 import { Link, keepAwake } from './net.js';
 import { ctx, plate, langs, ranking, COLORS } from './ui.js';
@@ -49,7 +49,7 @@ function render() {
     } else if (boss) body = `<h2>${t('you_pick')}</h2><div class="menu">${GAMES.map(g => {
       const ok = fits(g), op = picked === g.id;
       return `<div class="item ${g.kind} ${ok ? '' : 'no'} ${op ? 'open' : ''}"><button type="button" data-pick="${g.id}" aria-expanded="${op}"><span class="ic" aria-hidden="true">${g.icon}&#xFE0E;</span><strong>${t('g_' + g.id)}</strong>${votes(g.id)}<small>${g.min}–${g.max}</small></button>${op ? `<p>${t('d_' + g.id)}</p>${ok ? `<button type="button" class="btn" data-start="${g.id}">${t('start')}</button>` : `<p class="need">${t('need', { min: g.min, max: g.max })}</p>`}` : ''}</div>`;
-    }).join('')}</div><div class="pair"><button type="button" class="btn ghost" data-bot="1">${t('bot_add')}</button><button type="button" class="btn ghost" data-bot="0" ${bots ? '' : 'disabled'}>${t('bot_remove')}</button></div><p class="hint">${t('bot_hint')}</p><p class="hint">${t('tv_lang')}</p>${langs(S.tvl, 'data-tvl')}`;
+    }).join('')}</div><div class="pair"><button type="button" class="btn ghost" data-bot="1">${t('bot_add')}</button><button type="button" class="btn ghost" data-bot="0" ${bots ? '' : 'disabled'}>${t('bot_remove')}</button></div><p class="hint">${t('bot_hint')}</p><p class="hint">${t('tv_lang')}</p>${langs(S.tvl, 'data-tvl')}<p class="hint">${t('tv_lang2')}</p><div class="langs" role="group">${['', ...LANGS].map(l => `<button type="button" data-tvl2="${l}" aria-pressed="${l === S.tvl2}">${l ? LANG_NAMES[l] : t('none')}</button>`).join('')}</div>`;
     else body = `<p class="big">${t('wait_pick')}</p><p class="hint">${t('wait_pick2', { name: c.name(S.cap) })}</p>${poll()}`;
     if (S.screen === 'game') foot = `<button type="button" class="quiet" data-help aria-expanded="${help}">${t('help')}</button>${help ? `<p class="hint">${t('d_' + S.gid)}</p>` : ''}` + foot;
     h = `<header class="me">${plate(me)}<strong>${esc(me?.name)}</strong><span>${S.screen === 'game' ? t('g_' + S.gid) : S.code}</span></header>${state === 'reconnecting' ? `<p class="lost" role="status">${t('reconnecting')} <button type="button" data-leave>${t('leave')}</button></p>` : ''}<main class="play">${body}</main><footer>${foot}${S.screen === 'game' ? '' : `<p class="hint">${t('my_lang')}</p>${langs()}<button type="button" class="quiet" data-share>${t(copied ? 'copied' : 'share')}</button><button type="button" class="quiet" data-leave>${t('leave')}</button>`}</footer>`;
@@ -80,6 +80,7 @@ app.addEventListener('click', e => {
   else if (d.bot) link?.send({ t: 'bot', add: d.bot === '1' });
   else if ('help' in d) { help = !help; render(); }
   else if ('share' in d) share();
+  else if (d.tvl2 !== undefined) link?.send({ t: 'tvlang2', l: d.tvl2 });
   else if (d.tvl) link?.send({ t: 'tvlang', l: d.tvl });
   else if (d.pick) { picked = picked === d.pick ? null : d.pick; render(); }
   else if (d.start) { link?.send({ t: 'start', id: d.start }); picked = null; }

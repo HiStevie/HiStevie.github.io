@@ -1,5 +1,5 @@
 import { Game, shuffle, esc, isInt, btn } from '../util.js';
-import { L, t } from '../i18n.js';
+import { L, t, both } from '../i18n.js';
 import { WHO } from '../content.js';
 const ROUNDS = 8;
 // Alla röstar på en spelare. Poäng till den som röstade som flest (minst två lika).
@@ -32,7 +32,7 @@ class Who extends Game {
 export default {
   id: 'who', min: 3, max: 16, icon: '☺', kind: 'party', scores: true, Cls: Who,
   bot: (G, pid) => G.phase === 'vote' && !(pid in G.votes) ? { t: 'vote', i: Math.floor(Math.random() * G.order.length) } : null,
-  tv: (v, c) => `<p class="kicker">${t('round', { n: v.n, m: v.m })}</p><h1 class="ask">${esc(L(v.q))}</h1>` +
+  tv: (v, c) => `<p class="kicker">${t('round', { n: v.n, m: v.m })}</p><h1 class="ask">${both(v.q)}</h1>` +
     (v.phase === 'vote' ? `<p class="status">${t('who_vote')}</p>${c.plates(v.done)}`
       : `<ul class="tallies">${v.order.filter(p => v.count[p]).sort((a, b) => v.count[b] - v.count[a]).map(p => `<li class="${v.top.includes(p) ? 'top' : ''}">${c.plate(p)}<strong>${c.nameE(p)}</strong><span>${t('q_votes', { n: v.count[p] })}</span></li>`).join('')}</ul><p class="status">${v.top.length ? '' : t('who_none')}</p>`),
   phone: (v, c) => {

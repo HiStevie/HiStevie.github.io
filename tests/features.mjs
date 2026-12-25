@@ -26,7 +26,7 @@ for (const g of GAMES.filter(g => g.bot)) for (let run = 0; run < 50; run++) {
     if (G.phase === 'reveal') { G.act(ps[0].pid, { t: 'next' }); continue; }
     let move; const p = ps.find(p => (move = g.bot(G, p.pid)));
     // Snabbfinger väntar med flit: spola fram klockan.
-    if (!p && g.id === 'trivia') { G.deadline -= 5000; continue; }
+    if (!p && ['open', 'ask'].includes(G.phase)) { G.deadline -= 5000; continue; }
     assert(p, g.id + ' fastnade i ' + G.phase);
     const before = JSON.stringify([G.phase, G.tv()]); G.act(p.pid, move);
     assert(G.over || JSON.stringify([G.phase, G.tv()]) !== before || g.id === 'poker' || g.id === 'eights', g.id + ' drag utan effekt');
