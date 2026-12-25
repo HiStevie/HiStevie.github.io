@@ -58,3 +58,5 @@ html{font-size:min(1.25vw,2.22vh)}body{height:100vh;overflow:hidden}#app{height:
 .review .who{display:flex;flex-wrap:wrap;gap:.2rem 1rem;font-weight:800}.review .who span{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem}.review .yes{color:var(--lime)}.review .no{color:#ffc2b3}.review .plate{--d:1.6rem}
 .review.many{font-size:1rem;gap:.35rem .6rem}.review.many li{padding:.25rem .7rem}.review.many li>strong{font-size:1.05rem}
 .results:has(.review){gap:.6rem;padding-top:.3rem;padding-bottom:.6rem}
+
+.notes .alt,.clue .alt{display:block;margin:.15rem 0 0;font-size:.7em;font-weight:600;opacity:.75}

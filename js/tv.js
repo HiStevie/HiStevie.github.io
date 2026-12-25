@@ -4,6 +4,7 @@ import { t, initLang, setLang, getLang, LANGS, LANG_NAMES, initSecond, setSecond
 import { rules } from './rules.js';
 import { reviewTV } from './review.js';
 import { music } from './music.js';
+import { onTranslated } from './translate.js';
 import { byId } from './games/index.js';
 import { host, newCode, keepAwake } from './net.js';
 import { ctx, plate, langs, ranking } from './ui.js';
@@ -170,6 +171,7 @@ setInterval(() => {
   if (!game || !mod.bot || !humans().some(p => p.on)) return;
   for (const p of players) if (p.bot && game.has(p.pid)) { const a = mod.bot(game, p.pid); if (a) return act(() => game.act(p.pid, a)); }
 }, 1100);
+onTranslated(() => render());
 note('startad');
 host(() => code, {
   onOpen: () => { up = true; store.set('sm-code', code); render(); },

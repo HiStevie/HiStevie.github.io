@@ -104,6 +104,7 @@ export const T = {
   music_on: ['Música: sí', 'Music: on', 'Musik: på'], music_off: ['Música: no', 'Music: off', 'Musik: av'],
   music_hint: ['Para tener música, toca «Música» una vez en la tele.', 'For music, press “Music” once on the TV.', 'För musik: tryck på ”Musik” en gång på tv:n.'],
   auto_next: ['Sigue solo en unos segundos.', 'Moves on by itself in a few seconds.', 'Går vidare av sig självt om några sekunder.'],
+  translate_note: ['Con dos idiomas, lo que escriban se envía a Google para traducirlo.', 'With two languages, what players type is sent to Google for translation.', 'Med två språk skickas det spelarna skriver till Google för översättning.'],
   g_who: ['¿Quién de Aquí?', 'Who Here?', 'Vem av Oss?'],
   d_who: ['Voten por la persona que mejor encaja. Si votas como la mayoría, sumas 100.', 'Vote for the person who fits best. Vote with the majority to score 100.', 'Rösta på den som passar bäst. Röstar du som de flesta får du 100 poäng.'],
   who_vote: ['Vota por alguien', 'Vote for someone', 'Rösta på någon'],

@@ -1,5 +1,6 @@
 import { Game, draw, shuffle, esc, btn, clean, isInt, rnd } from '../util.js';
 import { L, t, both } from '../i18n.js';
+import { said } from '../translate.js';
 import { WORDS } from '../content.js';
 // Kort: 0 = Mango, 1 = Agave, 2 = neutral, 3 = chili
 class Words extends Game {
@@ -56,7 +57,7 @@ const grid = (v, tap) => `<div class="grid">${v.words.map((w, i) => {
   const inner = `<span>${both(w)}</span>${k !== null && MARK[k] ? `<em aria-hidden="true">${MARK[k]}</em>` : ''}`;
   return tap && !v.open[i] ? `<button class="${cls}" data-act='{"t":"pick","i":${i}}'>${inner}</button>` : `<span class="${cls}">${inner}</span>`;
 }).join('')}</div>`;
-const clueTxt = v => `<span class="clue tm${v.turn}">${esc(v.clue.s)} <b>${v.clue.n}</b></span>`;
+const clueTxt = (v, txt = esc) => `<span class="clue tm${v.turn}">${txt(v.clue.s)} <b>${v.clue.n}</b></span>`;
 export default {
   id: 'words', min: 4, max: 16, icon: '⚿', kind: 'party', Cls: Words,
   bot: (G, pid) => {
@@ -69,7 +70,7 @@ export default {
     const from = Math.random() < .65 && own.length ? own : safe;
     return { t: 'pick', i: from[Math.floor(Math.random() * from.length)] };
   },
-  tv: (v, c) => `<div class="wtop">${[0, 1].map(i => `<div class="tbox tm${i} ${v.turn === i && v.phase !== 'reveal' ? 'on' : ''}"><strong>${MARK[i]} ${t('team' + i)}</strong><span>${t('w_left', { n: v.left[i] })}</span><div class="row">${v.teams[i].map(p => c.plate(p)).join('')}</div></div>`).join(`<div class="wmid">${v.phase === 'reveal' ? `<h1>${t('w_team_wins', { name: t('team' + v.win) })}</h1>${v.chili ? `<p>${t('w_chili')}</p>` : ''}` : v.clue ? `${clueTxt(v)}<p>${t('w_tries', { n: v.tries })}</p>` : `<p>${t('w_clue_wait', { name: c.name(v.teams[v.turn][0]) })}</p>`}</div>`)}</div>${grid(v)}`,
+  tv: (v, c) => `<div class="wtop">${[0, 1].map(i => `<div class="tbox tm${i} ${v.turn === i && v.phase !== 'reveal' ? 'on' : ''}"><strong>${MARK[i]} ${t('team' + i)}</strong><span>${t('w_left', { n: v.left[i] })}</span><div class="row">${v.teams[i].map(p => c.plate(p)).join('')}</div></div>`).join(`<div class="wmid">${v.phase === 'reveal' ? `<h1>${t('w_team_wins', { name: t('team' + v.win) })}</h1>${v.chili ? `<p>${t('w_chili')}</p>` : ''}` : v.clue ? `${clueTxt(v, said)}<p>${t('w_tries', { n: v.tries })}</p>` : `<p>${t('w_clue_wait', { name: c.name(v.teams[v.turn][0]) })}</p>`}</div>`)}</div>${grid(v)}`,
   phone: (v, c) => {
     if (v.phase === 'reveal') return `<p class="big">${t('w_team_wins', { name: t('team' + v.win) })}</p>${btn(t('next'), { t: 'next' })}`;
     const tm = v.teams[0].includes(c.me) ? 0 : 1, boss = v.teams[tm][0] === c.me, mine = v.turn === tm;

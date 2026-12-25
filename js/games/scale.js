@@ -1,5 +1,6 @@
 import { Game, draw, shuffle, esc, btn, clean, rnd } from '../util.js';
 import { L, t, both } from '../i18n.js';
+import { said } from '../translate.js';
 import { SCALES } from '../content.js';
 export const points = d => d <= 4 ? 4 : d <= 10 ? 3 : d <= 18 ? 2 : d <= 27 ? 1 : 0;
 class Scale extends Game {
@@ -51,7 +52,7 @@ export default {
     return null;
   },
   tv: (v, c) => `<p class="kicker">${t('round', { n: v.n, m: v.m })}</p>
-    ${v.clue ? `<p class="lead">${t('s_clue_by', { name: c.name(v.guide) })}</p><h1 class="ask">${esc(v.clue)}</h1>` : `<h1 class="ask small">${v.phase === 'reveal' ? t('s_none') : t('s_clue_other', { name: c.name(v.guide) })}</h1>`}
+    ${v.clue ? `<p class="lead">${t('s_clue_by', { name: c.name(v.guide) })}</p><h1 class="ask">${said(v.clue)}</h1>` : `<h1 class="ask small">${v.phase === 'reveal' ? t('s_none') : t('s_clue_other', { name: c.name(v.guide) })}</h1>`}
     ${band(v, Object.entries(v.g).map(([p, x], i) => `<span class="pin ${i % 2 ? 'low' : ''}" style="left:${x}%">${c.plate(p)}<b>+${v.got[p]}</b></span>`).join(''))}
     ${v.phase === 'guess' ? `<p class="status">${t('s_guess')}</p>${c.plates([...v.done, v.guide])}` : ''}`,
   phone: (v, c) => {
